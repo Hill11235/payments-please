@@ -5,7 +5,7 @@ export const VIP_TRAVELER: Transaction = {
   timestampInQueue: 0,
   customerName: 'Margarethe Voss',
   email: 'm.voss@alpinemail.ch',
-  cartItems: [{ name: '1x Luxury Watch (Chronograph)', qty: 1, unitPrice: 2400 }],
+  cartItems: [{ name: 'Luxury Watch (Chronograph)', qty: 1, unitPrice: 2400 }],
   orderTotal: 2400,
   currency: 'USD',
   card: {

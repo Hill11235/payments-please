@@ -10,7 +10,7 @@ export const LOYALTY_ACCOUNT_TAKEOVER: Transaction = {
   timestampInQueue: 0,
   customerName: 'Johan Brennan',
   email: 'johan.brennan42@quickmail.co',
-  cartItems: [{ name: '8x Instant Crypto Gift Vouchers', qty: 8, unitPrice: 150 }],
+  cartItems: [{ name: 'Instant Crypto Gift Vouchers', qty: 8, unitPrice: 150 }],
   orderTotal: 1200,
   currency: 'USD',
   card: {
