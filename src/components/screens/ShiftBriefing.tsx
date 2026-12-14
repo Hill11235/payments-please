@@ -2,7 +2,7 @@ import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
 import { buildSpawnPool } from '../../game/transactionGenerator'
 
-const TOTAL_ORDERS_PER_SHIFT = 14
+const TOTAL_ORDERS_PER_SHIFT = 26
 
 export function ShiftBriefing() {
   const { state, dispatch } = useGame()

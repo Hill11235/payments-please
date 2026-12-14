@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { chargebackRatePct } from '../../game/scoring'
 import { useGame } from '../../game/gameContext'
+import { ConfirmEndShiftModal } from '../feedback/ConfirmEndShiftModal'
 
 function formatTime(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -8,33 +10,58 @@ function formatTime(totalSeconds: number): string {
 }
 
 export function TopBar() {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   const { totals, secondsRemaining, shiftConfig } = state
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const cbRate = chargebackRatePct(totals.chargebacks, totals.ordersProcessed)
   const cbOverLimit = shiftConfig ? cbRate > shiftConfig.scoringTargets.maxChargebackRatePct : false
   const fpOverLimit = shiftConfig ? totals.falsePositives > shiftConfig.scoringTargets.maxFalsePositives : false
   const lowTime = secondsRemaining <= 20
 
   return (
-    <div className="flex h-14 items-center justify-between border-b-2 border-amber-dim/60 bg-desk-bg-light px-4 font-pixel text-xl">
-      <div className="flex items-center gap-2">
-        <span className="text-amber">PAYMENTS, PLEASE</span>
-        <span className="text-xs font-mono-term opacity-50">{shiftConfig?.title}</span>
+    <>
+      <div className="relative flex h-14 items-center justify-between border-b-2 border-amber-dim/60 bg-desk-bg-light px-4 font-pixel text-xl">
+        <div className="flex items-center gap-2">
+          <span className="text-amber">PAYMENTS, PLEASE</span>
+        </div>
+
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-mono-term text-paper/60">
+          {shiftConfig?.title}
+        </div>
+
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <div className={lowTime ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
+              ⏱ {formatTime(secondsRemaining)}
+            </div>
+            <button
+              onClick={() => setConfirmOpen(true)}
+              className="font-pixel rounded-sm border border-paper/30 px-2 py-0.5 text-xs tracking-wide text-paper/70 transition hover:border-alarm-red hover:text-alarm-red"
+            >
+              END DAY
+            </button>
+          </div>
+          <div className="text-terminal-green">REVENUE ${totals.revenue.toFixed(0)}</div>
+          <div className={cbOverLimit ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
+            CHARGEBACKS {cbRate.toFixed(1)}%
+          </div>
+          <div className={fpOverLimit ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
+            FALSE POS. {totals.falsePositives}
+          </div>
+        </div>
       </div>
-      <div className="flex items-center gap-6">
-        <div className={lowTime ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
-          ⏱ {formatTime(secondsRemaining)}
-        </div>
-        <div className="text-terminal-green">
-          REVENUE ${totals.revenue.toFixed(0)}
-        </div>
-        <div className={cbOverLimit ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
-          CHARGEBACKS {cbRate.toFixed(1)}%
-        </div>
-        <div className={fpOverLimit ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
-          FALSE POS. {totals.falsePositives}
-        </div>
-      </div>
-    </div>
+
+      {confirmOpen && (
+        <ConfirmEndShiftModal
+          title="END SHIFT EARLY?"
+          body="You'll be clocked out and the queue will be left behind. Your results so far still count."
+          onConfirm={() => {
+            setConfirmOpen(false)
+            dispatch({ type: 'END_SHIFT' })
+          }}
+          onCancel={() => setConfirmOpen(false)}
+        />
+      )}
+    </>
   )
 }

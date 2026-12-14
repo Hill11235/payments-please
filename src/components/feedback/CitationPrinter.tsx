@@ -1,6 +1,11 @@
 import type { CitationSlip } from '../../game/types'
 
-export function CitationPrinter({ citations }: { citations: CitationSlip[] }) {
+interface CitationPrinterProps {
+  citations: CitationSlip[]
+  onSelect: (id: string) => void
+}
+
+export function CitationPrinter({ citations, onSelect }: CitationPrinterProps) {
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <div className="font-pixel border-b border-amber-dim/40 px-2 py-1 text-sm text-amber">
@@ -11,14 +16,20 @@ export function CitationPrinter({ citations }: { citations: CitationSlip[] }) {
           <div className="p-2 text-xs italic opacity-40">No incidents yet. Keep it that way.</div>
         )}
         {citations.map((c) => (
-          <pre
+          <button
             key={c.id}
-            className={`animate-citation-feed whitespace-pre-wrap border-l-4 bg-paper px-2 py-1.5 font-mono-term text-[11px] leading-snug text-ink shadow ${
-              c.kind === 'chargeback' ? 'border-alarm-red' : 'border-amber'
-            }`}
+            onClick={() => onSelect(c.id)}
+            className="block w-full text-left"
+            title="Click for details"
           >
-            {c.text}
-          </pre>
+            <pre
+              className={`animate-citation-feed whitespace-pre-wrap border-l-4 bg-paper px-2 py-1.5 font-mono-term text-[11px] leading-snug text-ink shadow transition hover:brightness-95 ${
+                c.kind === 'chargeback' ? 'border-alarm-red' : 'border-amber'
+              }`}
+            >
+              {c.text}
+            </pre>
+          </button>
         ))}
       </div>
     </div>

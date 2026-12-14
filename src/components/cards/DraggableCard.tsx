@@ -9,6 +9,7 @@ interface DraggableCardProps {
   width?: number
   children: ReactNode
   accent?: 'paper' | 'terminal'
+  dropIn?: boolean
 }
 
 export function DraggableCard({
@@ -19,6 +20,7 @@ export function DraggableCard({
   width = 320,
   children,
   accent = 'paper',
+  dropIn = false,
 }: DraggableCardProps) {
   const { position, isDragging, onPointerDown, onPointerMove, onPointerUp } =
     useDraggable(initialPosition)
@@ -27,7 +29,7 @@ export function DraggableCard({
 
   return (
     <div
-      className={`absolute select-none rounded-sm shadow-2xl ${isDragging ? 'shadow-amber-900/50' : ''} ${
+      className={`absolute select-none rounded-sm shadow-2xl ${isDragging ? 'shadow-amber-900/50' : ''} ${dropIn ? 'animate-card-drop' : ''} ${
         isTerminal
           ? 'border border-terminal-green/40 bg-desk-bg-light text-terminal-green'
           : 'border border-paper-dark bg-paper text-ink'

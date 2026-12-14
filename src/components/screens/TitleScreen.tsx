@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import gameLogo from '../../assets/branding/game_logo.jpeg'
 import { useSynthAudio } from '../../audio/useSynthAudio'
 import { useGame } from '../../game/gameContext'
 import { SHIFT_1_CONFIG } from '../../game/shiftConfigs/shift1.config'
@@ -17,13 +18,11 @@ export function TitleScreen() {
   return (
     <div className="flex h-screen w-screen flex-col items-center justify-center gap-10 bg-desk-bg">
       <div className="text-center">
-        <h1
-          className={`font-pixel text-7xl tracking-widest text-amber transition-transform ${
-            slammed ? 'scale-105' : ''
-          }`}
-        >
-          PAYMENTS, PLEASE
-        </h1>
+        <img
+          src={gameLogo}
+          alt="Payments, Please"
+          className={`mx-auto h-64 w-auto transition-transform ${slammed ? 'scale-105' : ''}`}
+        />
         <p className="mt-2 font-mono-term text-sm text-paper/60">
           Shop Authstozka — Glory to Conversion
         </p>

@@ -23,4 +23,11 @@ export const SHIFT1_RULEBOOK: RulebookRule[] = [
     id: 'r5',
     text: 'ALLOW if CVV matches and AVS is "full".',
   },
+  // Injected partway through Shift 1 to show the player rules keep piling up — and still don't work.
+  {
+    id: 'r6',
+    text: 'URGENT MEMO: PREVENT any order over $1,000 where AVS match is not "full".',
+    isMisleading: true,
+    availableFromSeconds: 90,
+  },
 ]

@@ -77,6 +77,7 @@ export interface DecisionOutcome {
   falsePositive: boolean
   citationIssued: boolean
   citationText?: string
+  citationDetail?: string
 }
 
 // ----- Graph Network (Shift 2+) -----
@@ -112,6 +113,8 @@ export interface RulebookRule {
   id: string
   text: string // e.g. "PREVENT if IP country != Billing country"
   isMisleading?: boolean
+  /** Seconds elapsed into the shift before this rule is added to the book. 0/undefined = available from the start. */
+  availableFromSeconds?: number
 }
 
 export interface ShiftUpgrade {
@@ -165,7 +168,17 @@ export interface ShiftTotals {
 export interface CitationSlip {
   id: string
   text: string
+  detail: string
   kind: 'chargeback' | 'false_positive' | 'info'
+  timestamp: number
+  decision: PlayerDecision
+  transactionSnapshot: Transaction
+}
+
+export interface ChatMessage {
+  id: string
+  sender: 'Head of Risk' | 'VP of Growth' | 'Compliance'
+  text: string
   timestamp: number
 }
 
@@ -179,4 +192,13 @@ export interface GameState {
   citations: CitationSlip[]
   lastOutcome: DecisionOutcome | null
   lastStamp: StampType | null
+  chatMessages: ChatMessage[]
+  selectedCitationId: string | null
+
+  // Spawn engine state — lives here (not module-level closures) so the reducer
+  // stays pure and safe under React StrictMode's double-invoke dev behavior.
+  spawnPool: Transaction[]
+  spawnCursor: number
+  msSinceLastSpawn: number
+  rulesUnlockedCount: number
 }

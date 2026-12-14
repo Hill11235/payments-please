@@ -1,5 +1,7 @@
+import { HEAD_OF_RISK_CHARGEBACK_LINES, RULE_UPDATE_LINES, VP_GROWTH_FALSE_POSITIVE_LINES, pickRandom } from '../data/chatLines'
 import { resolveDecision } from './scoring'
 import type {
+  ChatMessage,
   CitationSlip,
   DecisionOutcome,
   GameState,
@@ -13,10 +15,13 @@ export type GameAction =
   | { type: 'BRIEF_SHIFT'; shiftConfig: ShiftConfig }
   | { type: 'START_SHIFT'; spawnPool: Transaction[] }
   | { type: 'TICK' }
-  | { type: 'SPAWN_NEXT' }
   | { type: 'STAMP'; decision: PlayerDecision }
   | { type: 'CLEAR_OUTCOME' }
   | { type: 'END_SHIFT' }
+  | { type: 'SELECT_FROM_QUEUE'; id: string }
+  | { type: 'SELECT_CITATION'; id: string }
+  | { type: 'CLEAR_CITATION' }
+  | { type: 'DISMISS_CHAT'; id: string }
 
 export const initialState: GameState = {
   screen: 'title',
@@ -37,14 +42,20 @@ export const initialState: GameState = {
   citations: [],
   lastOutcome: null,
   lastStamp: null,
+  chatMessages: [],
+  selectedCitationId: null,
+  spawnPool: [],
+  spawnCursor: 0,
+  msSinceLastSpawn: 0,
+  rulesUnlockedCount: 0,
 }
 
-// Internal spawn pool lives outside reducer-visible state (not needed by UI),
-// stashed on the window-free module scope via closure in gameContext instead.
-let spawnPool: Transaction[] = []
-let spawnCursor = 0
-let msSinceLastSpawn = 0
 const TICK_MS = 1000
+let chatIdCounter = 0
+function nextChatId(): string {
+  chatIdCounter += 1
+  return `chat-${chatIdCounter}`
+}
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -60,16 +71,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
     case 'START_SHIFT': {
-      spawnPool = action.spawnPool
-      spawnCursor = 0
-      msSinceLastSpawn = 0
-      const first = spawnPool[0]
-      spawnCursor = first ? 1 : 0
+      const [first, ...restPool] = action.spawnPool
+      const rulebook = state.shiftConfig?.rulebook ?? []
+      const initiallyUnlocked = rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= 0).length
       return {
         ...state,
         screen: 'shift',
         queue: [],
         activeTransaction: first ?? null,
+        spawnPool: restPool,
+        spawnCursor: 0,
+        msSinceLastSpawn: 0,
+        rulesUnlockedCount: initiallyUnlocked,
       }
     }
 
@@ -90,20 +103,48 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         interval = interval / config.queuePacing.spikeMultiplier
       }
 
-      msSinceLastSpawn += TICK_MS
+      let msSinceLastSpawn = state.msSinceLastSpawn + TICK_MS
       let queue = state.queue
-      if (msSinceLastSpawn >= interval && spawnCursor < spawnPool.length) {
+      let spawnPool = state.spawnPool
+      if (msSinceLastSpawn >= interval && spawnPool.length > 0) {
         msSinceLastSpawn = 0
-        queue = [...queue, spawnPool[spawnCursor]]
-        spawnCursor += 1
+        queue = [...queue, spawnPool[0]]
+        spawnPool = spawnPool.slice(1)
       }
 
-      return { ...state, secondsRemaining: nextSeconds, queue }
+      // Rulebook unlocks: compare elapsed time before/after this tick.
+      let chatMessages = state.chatMessages
+      let rulesUnlockedCount = state.rulesUnlockedCount
+      if (config) {
+        const elapsed = config.durationSeconds - nextSeconds
+        const nowUnlocked = config.rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= elapsed).length
+        if (nowUnlocked > rulesUnlockedCount) {
+          rulesUnlockedCount = nowUnlocked
+          const ruleUpdateMessage: ChatMessage = {
+            id: nextChatId(),
+            sender: 'Compliance',
+            text: pickRandom(RULE_UPDATE_LINES),
+            timestamp: Date.now(),
+          }
+          chatMessages = [ruleUpdateMessage, ...chatMessages].slice(0, 5)
+        }
+      }
+
+      return {
+        ...state,
+        secondsRemaining: nextSeconds,
+        queue,
+        spawnPool,
+        msSinceLastSpawn,
+        chatMessages,
+        rulesUnlockedCount,
+      }
     }
 
     case 'STAMP': {
       if (!state.activeTransaction) return state
-      const outcome: DecisionOutcome = resolveDecision(state.activeTransaction, action.decision)
+      const tx = state.activeTransaction
+      const outcome: DecisionOutcome = resolveDecision(tx, action.decision)
       const totals = { ...state.totals }
       totals.ordersProcessed += 1
       totals.decisionsTotal += 1
@@ -113,15 +154,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (outcome.revenueDelta >= 0) totals.revenue += outcome.revenueDelta
       else totals.revenueLost += Math.abs(outcome.revenueDelta)
 
-      const newCitation: CitationSlip = {
-        id: `${outcome.transactionId}-citation`,
-        text: outcome.citationText ?? '',
-        kind: outcome.chargebackIncurred ? 'chargeback' : 'false_positive',
-        timestamp: Date.now(),
+      let citations = state.citations
+      let chatMessages = state.chatMessages
+      if (outcome.citationIssued) {
+        const newCitation: CitationSlip = {
+          id: `${outcome.transactionId}-citation-${Date.now()}`,
+          text: outcome.citationText ?? '',
+          detail: outcome.citationDetail ?? '',
+          kind: outcome.chargebackIncurred ? 'chargeback' : 'false_positive',
+          timestamp: Date.now(),
+          decision: action.decision,
+          transactionSnapshot: tx,
+        }
+        citations = [newCitation, ...citations].slice(0, 30)
+
+        const chatMessage: ChatMessage = outcome.chargebackIncurred
+          ? { id: nextChatId(), sender: 'Head of Risk', text: pickRandom(HEAD_OF_RISK_CHARGEBACK_LINES), timestamp: Date.now() }
+          : { id: nextChatId(), sender: 'VP of Growth', text: pickRandom(VP_GROWTH_FALSE_POSITIVE_LINES), timestamp: Date.now() }
+        chatMessages = [chatMessage, ...chatMessages].slice(0, 5)
       }
-      const citations: CitationSlip[] = outcome.citationIssued
-        ? [newCitation, ...state.citations].slice(0, 20)
-        : state.citations
 
       const [nextActive, ...rest] = state.queue
 
@@ -129,6 +180,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         totals,
         citations,
+        chatMessages,
         queue: rest,
         activeTransaction: nextActive ?? null,
         lastOutcome: outcome,
@@ -141,6 +193,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'END_SHIFT':
       return { ...state, screen: 'summary' }
+
+    case 'SELECT_FROM_QUEUE': {
+      const idx = state.queue.findIndex((tx) => tx.id === action.id)
+      if (idx === -1 || !state.activeTransaction) return state
+      const clicked = state.queue[idx]
+      const queue = [...state.queue]
+      queue[idx] = state.activeTransaction
+      return { ...state, queue, activeTransaction: clicked }
+    }
+
+    case 'SELECT_CITATION':
+      return { ...state, selectedCitationId: action.id }
+
+    case 'CLEAR_CITATION':
+      return { ...state, selectedCitationId: null }
+
+    case 'DISMISS_CHAT':
+      return { ...state, chatMessages: state.chatMessages.filter((m) => m.id !== action.id) }
 
     default:
       return state

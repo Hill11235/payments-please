@@ -2,7 +2,7 @@ import { useGame } from '../../game/gameContext'
 import { CitationPrinter } from '../feedback/CitationPrinter'
 
 export function LeftPanel() {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
   const { queue, activeTransaction, citations } = state
 
   return (
@@ -16,9 +16,14 @@ export function LeftPanel() {
             </div>
           )}
           {queue.map((tx) => (
-            <div key={tx.id} className="px-2 py-1 text-xs opacity-60">
+            <button
+              key={tx.id}
+              onClick={() => dispatch({ type: 'SELECT_FROM_QUEUE', id: tx.id })}
+              className="block w-full rounded-sm px-2 py-1 text-left text-xs opacity-60 transition hover:bg-black/30 hover:opacity-100"
+              title="Click to bring this order to the desk"
+            >
               ⏳ {tx.id} — ${tx.orderTotal.toFixed(0)} waiting
-            </div>
+            </button>
           ))}
           {queue.length === 0 && !activeTransaction && (
             <div className="px-2 py-1 text-xs italic opacity-40">Queue empty.</div>
@@ -26,7 +31,7 @@ export function LeftPanel() {
         </div>
       </div>
       <div className="min-h-0 flex-1">
-        <CitationPrinter citations={citations} />
+        <CitationPrinter citations={citations} onSelect={(id) => dispatch({ type: 'SELECT_CITATION', id })} />
       </div>
     </div>
   )

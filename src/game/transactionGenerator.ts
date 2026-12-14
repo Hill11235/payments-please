@@ -145,10 +145,20 @@ function shuffle<T>(arr: T[]): T[] {
 /**
  * Builds the full spawn pool for a shift: scripted hero transactions interleaved
  * with procedurally generated filler, roughly matching the 70/30 real-game/hero mix.
+ *
+ * Hero transactions are spliced in at guaranteed, evenly-spread positions within
+ * the first 80% of the pool (rather than left to a random shuffle) so they always
+ * spawn, and with enough time left in the shift for the player to actually see them.
  */
 export function buildSpawnPool(config: ShiftConfig, heroTransactions: Transaction[], totalCount: number): Transaction[] {
   const proceduralCount = Math.max(0, totalCount - heroTransactions.length)
-  const procedural = Array.from({ length: proceduralCount }, () => generateProceduralTransaction(config))
-  const pool = shuffle([...procedural, ...heroTransactions])
+  const pool = shuffle(Array.from({ length: proceduralCount }, () => generateProceduralTransaction(config)))
+
+  heroTransactions.forEach((hero, i) => {
+    const fraction = (i + 1) / (heroTransactions.length + 1)
+    const insertIndex = Math.min(pool.length, Math.round(fraction * pool.length * 0.8))
+    pool.splice(insertIndex, 0, hero)
+  })
+
   return pool.map((tx, i) => ({ ...tx, timestampInQueue: i }))
 }
