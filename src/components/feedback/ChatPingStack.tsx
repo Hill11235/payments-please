@@ -8,6 +8,7 @@ const SENDER_STYLE: Record<ChatMessage['sender'], string> = {
   'Head of Risk': 'border-alarm-red text-alarm-red',
   'VP of Growth': 'border-amber text-amber',
   Compliance: 'border-terminal-green text-terminal-green',
+  'Overfriendly Colleague': 'border-blue-400 text-blue-300',
 }
 
 function ChatBubble({ message, onDismiss }: { message: ChatMessage; onDismiss: () => void }) {

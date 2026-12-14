@@ -42,6 +42,24 @@ export const RULE_UPDATE_LINES = [
   "New rule incoming. It will not fix the actual problem, but it will look good in an audit.",
 ]
 
+export const OVERFRIENDLY_COLLEAGUE_LINES = [
+  "hey hey hey, quick q — do you think a hot dog is a sandwich? asking for the office chat.",
+  "lol just saw someone microwave fish in the break room again. not mad, just disappointed.",
+  "random thought: if you could only stamp orders with your feet for the rest of your life, would you.",
+  "not to be dramatic but I think my chair is sentient and it hates me.",
+  "ok unrelated but what's a good name for a goldfish. asking for a friend. the friend is me.",
+  "do you ever just stare at the word 'chargeback' until it stops looking like a real word.",
+  "someone put pineapple in the office fridge labeled 'DO NOT TOUCH — SACRED' and I respect it.",
+  "quick poll: cereal before or after the milk. this is important to me.",
+  "I've been pronouncing 'AVS' as a word in my head this whole time. avs. like a little guy.",
+  "not fraud related but did you see the parking lot goose situation today.",
+  "if you squint, the rulebook kind of looks like a ransom note. anyway how's your day.",
+  "I named my work laptop 'Gerald'. Gerald is doing great by the way, thanks for asking.",
+  "hypothetically, how many stamps would it take to stamp your way out of a trench coat.",
+  "just learned the vending machine takes exact change only. we live in a society.",
+  "sorry for the essay but I really think ducks are just little feathery conspiracy theorists.",
+]
+
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
 }

@@ -20,7 +20,7 @@ const STAMP_TEXT: Record<StampType, string> = {
 
 export function StampOverlay({ stamp, onDone }: StampOverlayProps) {
   useEffect(() => {
-    const timeout = setTimeout(onDone, 650)
+    const timeout = setTimeout(onDone, 325)
     return () => clearTimeout(timeout)
   }, [onDone])
 

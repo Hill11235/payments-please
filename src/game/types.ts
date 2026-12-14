@@ -153,6 +153,7 @@ export interface ShiftConfig {
     maxChargebackRatePct: number
     maxFalsePositives: number
     minConversionRatePct: number
+    maxUnreviewedOrders: number
   }
 }
 
@@ -183,7 +184,7 @@ export interface CitationSlip {
 
 export interface ChatMessage {
   id: string
-  sender: 'Head of Risk' | 'VP of Growth' | 'Compliance'
+  sender: 'Head of Risk' | 'VP of Growth' | 'Compliance' | 'Overfriendly Colleague'
   text: string
   timestamp: number
 }
@@ -211,6 +212,20 @@ export interface GameState {
   // Procedural orders are generated on demand (endlessly, until the timer ends);
   // only the scripted hero orders need a schedule since they're finite.
   heroSchedule: HeroScheduleEntry[]
+  colleaguePingSchedule: number[] // elapsed-second thresholds for "Overfriendly Colleague" pings
   msSinceLastSpawn: number
   rulesUnlockedCount: number
+  orderIntervalMs: number // player-chosen base pacing for this shift, set on the briefing screen
+
+  // Persists across days (NOT reset by BRIEF_SHIFT/NEXT_DAY, only by GO_TO_TITLE)
+  dayNumber: number
+  bankedCurrency: number
+  unlockedUpgrades: UpgradeState
+}
+
+export interface UpgradeState {
+  attributeHighlighting: boolean
+  shortcutHints: boolean
+  graphNetwork: boolean
+  mlSystem: boolean
 }

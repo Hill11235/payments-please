@@ -4,6 +4,7 @@ interface StampBarProps {
   availableStamps: StampType[]
   onStamp: (stamp: StampType) => void
   disabled?: boolean
+  showShortcutHints?: boolean
 }
 
 const STAMP_COLOR_CLASS: Record<StampType, string> = {
@@ -24,7 +25,29 @@ const STAMP_ROTATION: Record<StampType, number> = {
   SEND_3DS: -3,
 }
 
-export function StampBar({ availableStamps, onStamp, disabled }: StampBarProps) {
+// Keyboard shortcuts (see ShiftScreen's KEY_TO_STAMP) — the matching letter in
+// each label is underlined so the shortcut is discoverable at a glance.
+const STAMP_SHORTCUT: Partial<Record<StampType, string>> = {
+  ALLOW: 'A',
+  PREVENT: 'P',
+}
+
+function renderLabel(stamp: StampType, showShortcutHints: boolean) {
+  const shortcut = showShortcutHints ? STAMP_SHORTCUT[stamp] : undefined
+  return STAMP_LABELS[stamp].split('\n').map((line, i) => {
+    const idx = i === 0 && shortcut ? line.toUpperCase().indexOf(shortcut) : -1
+    if (idx === -1) return <span key={line}>{line}</span>
+    return (
+      <span key={line}>
+        {line.slice(0, idx)}
+        <span className="underline">{line[idx]}</span>
+        {line.slice(idx + 1)}
+      </span>
+    )
+  })
+}
+
+export function StampBar({ availableStamps, onStamp, disabled, showShortcutHints = false }: StampBarProps) {
   return (
     <div className="flex items-end gap-12">
       {availableStamps.map((stamp) => (
@@ -41,9 +64,7 @@ export function StampBar({ availableStamps, onStamp, disabled }: StampBarProps) 
           <div
             className={`font-pixel flex h-40 w-40 flex-col items-center justify-center gap-0.5 rounded-full border-[9px] border-double bg-paper/0 text-center text-3xl leading-none tracking-widest shadow-xl transition duration-100 group-hover:scale-105 group-active:translate-y-1 group-active:scale-95 group-active:brightness-125 ${STAMP_COLOR_CLASS[stamp]}`}
           >
-            {STAMP_LABELS[stamp].split('\n').map((line) => (
-              <span key={line}>{line}</span>
-            ))}
+            {renderLabel(stamp, showShortcutHints)}
           </div>
         </button>
       ))}

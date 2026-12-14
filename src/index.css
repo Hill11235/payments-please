@@ -82,7 +82,7 @@ body {
 }
 
 .animate-stamp-slam {
-  animation: stamp-slam 260ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  animation: stamp-slam 130ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
 }
 
 @keyframes card-drop {

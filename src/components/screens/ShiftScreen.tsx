@@ -95,7 +95,10 @@ export function ShiftScreen() {
                       onFocus={() => bringToFront('telemetry')}
                       dropIn
                     >
-                      <PaymentTelemetryCard tx={activeTransaction} />
+                      <PaymentTelemetryCard
+                        tx={activeTransaction}
+                        highlightRisk={state.unlockedUpgrades.attributeHighlighting}
+                      />
                     </DraggableCard>
                   </>
                 )}
@@ -117,6 +120,7 @@ export function ShiftScreen() {
               availableStamps={shiftConfig.availableStamps}
               onStamp={handleStamp}
               disabled={stampingDisabled}
+              showShortcutHints={state.unlockedUpgrades.shortcutHints}
             />
           </div>
 

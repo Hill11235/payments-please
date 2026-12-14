@@ -25,7 +25,7 @@ export function TopBar() {
           <span className="text-amber">PAYMENTS, PLEASE</span>
         </div>
 
-        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-mono-term text-paper/60">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-base font-mono-term text-paper/70">
           {shiftConfig?.title}
         </div>
 

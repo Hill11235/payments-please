@@ -1,4 +1,10 @@
-import { HEAD_OF_RISK_CHARGEBACK_LINES, RULE_UPDATE_LINES, VP_GROWTH_FALSE_POSITIVE_LINES, pickRandom } from '../data/chatLines'
+import {
+  HEAD_OF_RISK_CHARGEBACK_LINES,
+  OVERFRIENDLY_COLLEAGUE_LINES,
+  RULE_UPDATE_LINES,
+  VP_GROWTH_FALSE_POSITIVE_LINES,
+  pickRandom,
+} from '../data/chatLines'
 import { resolveDecision } from './scoring'
 import { generateProceduralTransaction } from './transactionGenerator'
 import type {
@@ -10,12 +16,13 @@ import type {
   PlayerDecision,
   ShiftConfig,
   Transaction,
+  UpgradeState,
 } from './types'
 
 export type GameAction =
   | { type: 'GO_TO_TITLE' }
   | { type: 'BRIEF_SHIFT'; shiftConfig: ShiftConfig }
-  | { type: 'START_SHIFT'; heroSchedule: HeroScheduleEntry[] }
+  | { type: 'START_SHIFT'; heroSchedule: HeroScheduleEntry[]; orderIntervalMs: number }
   | { type: 'TICK' }
   | { type: 'STAMP'; decision: PlayerDecision }
   | { type: 'CLEAR_OUTCOME' }
@@ -24,6 +31,8 @@ export type GameAction =
   | { type: 'SELECT_CITATION'; id: string }
   | { type: 'CLEAR_CITATION' }
   | { type: 'DISMISS_CHAT'; id: string }
+  | { type: 'PURCHASE_UPGRADE'; upgrade: keyof UpgradeState; cost: number }
+  | { type: 'NEXT_DAY'; shiftConfig: ShiftConfig }
 
 export const initialState: GameState = {
   screen: 'title',
@@ -47,8 +56,18 @@ export const initialState: GameState = {
   chatMessages: [],
   selectedCitationId: null,
   heroSchedule: [],
+  colleaguePingSchedule: [],
   msSinceLastSpawn: 0,
   rulesUnlockedCount: 0,
+  orderIntervalMs: 5000,
+  dayNumber: 1,
+  bankedCurrency: 0,
+  unlockedUpgrades: {
+    attributeHighlighting: false,
+    shortcutHints: false,
+    graphNetwork: false,
+    mlSystem: false,
+  },
 }
 
 const TICK_MS = 1000
@@ -56,6 +75,13 @@ let chatIdCounter = 0
 function nextChatId(): string {
   chatIdCounter += 1
   return `chat-${chatIdCounter}`
+}
+
+const COLLEAGUE_PING_COUNT = 4
+function buildColleaguePingSchedule(durationSeconds: number): number[] {
+  return Array.from({ length: COLLEAGUE_PING_COUNT }, () =>
+    Math.round(durationSeconds * (0.05 + Math.random() * 0.9)),
+  ).sort((a, b) => a - b)
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -81,8 +107,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         queue: [],
         activeTransaction: first,
         heroSchedule: action.heroSchedule,
+        colleaguePingSchedule: buildColleaguePingSchedule(state.shiftConfig?.durationSeconds ?? 180),
         msSinceLastSpawn: 0,
         rulesUnlockedCount: initiallyUnlocked,
+        orderIntervalMs: action.orderIntervalMs,
       }
     }
 
@@ -90,11 +118,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.screen !== 'shift') return state
       const nextSeconds = state.secondsRemaining - 1
       if (nextSeconds <= 0) {
-        return { ...state, secondsRemaining: 0, screen: 'summary' }
+        const netRevenue = state.totals.revenue - state.totals.revenueLost
+        return {
+          ...state,
+          secondsRemaining: 0,
+          screen: 'summary',
+          bankedCurrency: state.bankedCurrency + netRevenue,
+        }
       }
 
       const config = state.shiftConfig
-      let interval = config?.queuePacing.baseIntervalMs ?? 6000
+      let interval = state.orderIntervalMs
       if (
         config?.queuePacing.spikeStartAtSeconds !== undefined &&
         config.queuePacing.spikeMultiplier &&
@@ -148,12 +182,27 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
+      // Overfriendly Colleague pings land a few times per shift, independent of
+      // anything the player does.
+      let colleaguePingSchedule = state.colleaguePingSchedule
+      if (colleaguePingSchedule.length > 0 && colleaguePingSchedule[0] <= elapsed) {
+        colleaguePingSchedule = colleaguePingSchedule.slice(1)
+        const colleagueMessage: ChatMessage = {
+          id: nextChatId(),
+          sender: 'Overfriendly Colleague',
+          text: pickRandom(OVERFRIENDLY_COLLEAGUE_LINES),
+          timestamp: Date.now(),
+        }
+        chatMessages = [colleagueMessage, ...chatMessages].slice(0, 5)
+      }
+
       return {
         ...state,
         secondsRemaining: nextSeconds,
         queue,
         activeTransaction,
         heroSchedule,
+        colleaguePingSchedule,
         msSinceLastSpawn,
         chatMessages,
         rulesUnlockedCount,
@@ -210,8 +259,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'CLEAR_OUTCOME':
       return { ...state, lastOutcome: null, lastStamp: null }
 
-    case 'END_SHIFT':
-      return { ...state, screen: 'summary' }
+    case 'END_SHIFT': {
+      const netRevenue = state.totals.revenue - state.totals.revenueLost
+      return { ...state, screen: 'summary', bankedCurrency: state.bankedCurrency + netRevenue }
+    }
 
     case 'SELECT_FROM_QUEUE': {
       const idx = state.queue.findIndex((tx) => tx.id === action.id)
@@ -234,6 +285,26 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'DISMISS_CHAT':
       return { ...state, chatMessages: state.chatMessages.filter((m) => m.id !== action.id) }
+
+    case 'PURCHASE_UPGRADE': {
+      if (state.unlockedUpgrades[action.upgrade] || state.bankedCurrency < action.cost) return state
+      return {
+        ...state,
+        bankedCurrency: state.bankedCurrency - action.cost,
+        unlockedUpgrades: { ...state.unlockedUpgrades, [action.upgrade]: true },
+      }
+    }
+
+    case 'NEXT_DAY':
+      return {
+        ...initialState,
+        screen: 'briefing',
+        shiftConfig: action.shiftConfig,
+        secondsRemaining: action.shiftConfig.durationSeconds,
+        dayNumber: state.dayNumber + 1,
+        bankedCurrency: state.bankedCurrency,
+        unlockedUpgrades: state.unlockedUpgrades,
+      }
 
     default:
       return state

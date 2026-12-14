@@ -33,5 +33,6 @@ export const SHIFT_1_CONFIG: ShiftConfig = {
     maxChargebackRatePct: 10,
     maxFalsePositives: 3,
     minConversionRatePct: 70,
+    maxUnreviewedOrders: 10,
   },
 }

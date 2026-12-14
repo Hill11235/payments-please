@@ -1,18 +1,32 @@
+import { useState } from 'react'
 import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
 import { buildHeroSchedule } from '../../game/transactionGenerator'
 
+const SNAIL_MS = 9000
+const BIG_DATA_MS = 300
+const DEFAULT_SPEED = 50
+
+function speedToIntervalMs(speed: number): number {
+  const t = speed / 100
+  return Math.round(Math.exp(Math.log(SNAIL_MS) + (Math.log(BIG_DATA_MS) - Math.log(SNAIL_MS)) * t))
+}
+
 export function ShiftBriefing() {
   const { state, dispatch } = useGame()
   const config = state.shiftConfig
+  const [speed, setSpeed] = useState(DEFAULT_SPEED)
   if (!config) return null
+
+  const orderIntervalMs = speedToIntervalMs(speed)
+  const ordersPerMinute = Math.round(60000 / orderIntervalMs)
 
   const handleStart = () => {
     const heroes = config.scriptedTransactionIds
       .map((id) => HERO_TRANSACTIONS[id])
       .filter(Boolean)
     const heroSchedule = buildHeroSchedule(config.durationSeconds, heroes)
-    dispatch({ type: 'START_SHIFT', heroSchedule })
+    dispatch({ type: 'START_SHIFT', heroSchedule, orderIntervalMs })
   }
 
   return (
@@ -28,6 +42,28 @@ export function ShiftBriefing() {
           <div>Max false positives: {config.scoringTargets.maxFalsePositives}</div>
           <div>Stamps: {config.availableStamps.join(' / ')}</div>
         </div>
+
+        <div className="mb-6 rounded-sm border border-amber-dim/40 bg-black/20 p-3">
+          <div className="font-pixel mb-2 flex items-center justify-between text-sm text-amber">
+            <span>INCOMING ORDER RATE</span>
+            <span className="font-mono-term text-xs text-paper/60">
+              ~{ordersPerMinute}/min ({(orderIntervalMs / 1000).toFixed(1)}s apart)
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-paper-dark accent-amber"
+          />
+          <div className="font-mono-term mt-1.5 flex items-center justify-between text-[11px] uppercase tracking-wide text-paper/50">
+            <span>Snail's pace</span>
+            <span className="text-right">Anxiety: the game</span>
+          </div>
+        </div>
+
         <button
           onClick={handleStart}
           className="font-pixel w-full rounded-sm border-2 border-amber bg-amber/10 py-3 text-xl tracking-widest text-amber transition hover:bg-amber/20 active:translate-y-0.5"
