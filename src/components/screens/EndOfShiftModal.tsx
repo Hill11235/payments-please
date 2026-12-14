@@ -132,7 +132,7 @@ export function EndOfShiftModal() {
             />
             <UpgradeOption
               name="Stamp Shortcut Hints"
-              description="Underlines the A / P keyboard shortcuts on the stamps."
+              description="Enable the A / P keyboard shortcuts on the stamps."
               cost={UPGRADE_COSTS.shortcutHints}
               owned={state.unlockedUpgrades.shortcutHints}
               affordable={state.bankedCurrency >= UPGRADE_COSTS.shortcutHints}
