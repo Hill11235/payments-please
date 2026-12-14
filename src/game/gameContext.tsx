@@ -13,10 +13,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(gameReducer, initialState)
 
   useEffect(() => {
-    if (state.screen !== 'shift') return
+    if (state.screen !== 'shift' || state.isPaused) return
     const interval = setInterval(() => dispatch({ type: 'TICK' }), 1000)
     return () => clearInterval(interval)
-  }, [state.screen])
+  }, [state.screen, state.isPaused])
 
   return <GameContext.Provider value={{ state, dispatch }}>{children}</GameContext.Provider>
 }

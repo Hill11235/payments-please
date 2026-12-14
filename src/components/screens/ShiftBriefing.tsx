@@ -3,13 +3,11 @@ import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
 import { buildHeroSchedule } from '../../game/transactionGenerator'
 
-const SNAIL_MS = 9000
-const BIG_DATA_MS = 300
 const DEFAULT_SPEED = 50
 
-function speedToIntervalMs(speed: number): number {
+function speedToIntervalMs(speed: number, snailMs: number, bigDataMs: number): number {
   const t = speed / 100
-  return Math.round(Math.exp(Math.log(SNAIL_MS) + (Math.log(BIG_DATA_MS) - Math.log(SNAIL_MS)) * t))
+  return Math.round(Math.exp(Math.log(snailMs) + (Math.log(bigDataMs) - Math.log(snailMs)) * t))
 }
 
 export function ShiftBriefing() {
@@ -18,7 +16,7 @@ export function ShiftBriefing() {
   const [speed, setSpeed] = useState(DEFAULT_SPEED)
   if (!config) return null
 
-  const orderIntervalMs = speedToIntervalMs(speed)
+  const orderIntervalMs = speedToIntervalMs(speed, config.queuePacing.snailMs, config.queuePacing.bigDataMs)
   const ordersPerMinute = Math.round(60000 / orderIntervalMs)
 
   const handleStart = () => {
@@ -40,6 +38,7 @@ export function ShiftBriefing() {
           <div>Shift length: {config.durationSeconds}s</div>
           <div>Max chargeback rate: {config.scoringTargets.maxChargebackRatePct}%</div>
           <div>Max false positives: {config.scoringTargets.maxFalsePositives}</div>
+          <div>Max unreviewed orders: {config.scoringTargets.maxUnreviewedOrders}</div>
           <div>Stamps: {config.availableStamps.join(' / ')}</div>
         </div>
 

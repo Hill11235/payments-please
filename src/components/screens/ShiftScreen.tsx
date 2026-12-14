@@ -39,7 +39,7 @@ export function ShiftScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.lastOutcome])
 
-  const stampingDisabled = !activeTransaction || !!lastStamp
+  const stampingDisabled = !activeTransaction || !!lastStamp || state.isPaused
 
   const handleStamp = (stamp: StampType) => {
     playStampThud(stamp === 'ALLOW' ? 'allow' : stamp === 'PREVENT' ? 'prevent' : 'send3ds')

@@ -1,6 +1,7 @@
 import {
   HEAD_OF_RISK_CHARGEBACK_LINES,
   OVERFRIENDLY_COLLEAGUE_LINES,
+  RULE_REMOVED_LINES,
   RULE_UPDATE_LINES,
   VP_GROWTH_FALSE_POSITIVE_LINES,
   pickRandom,
@@ -31,6 +32,8 @@ export type GameAction =
   | { type: 'SELECT_CITATION'; id: string }
   | { type: 'CLEAR_CITATION' }
   | { type: 'DISMISS_CHAT'; id: string }
+  | { type: 'PAUSE_SHIFT' }
+  | { type: 'RESUME_SHIFT' }
   | { type: 'PURCHASE_UPGRADE'; upgrade: keyof UpgradeState; cost: number }
   | { type: 'NEXT_DAY'; shiftConfig: ShiftConfig }
 
@@ -55,10 +58,12 @@ export const initialState: GameState = {
   lastStamp: null,
   chatMessages: [],
   selectedCitationId: null,
+  isPaused: false,
   heroSchedule: [],
   colleaguePingSchedule: [],
   msSinceLastSpawn: 0,
   rulesUnlockedCount: 0,
+  rulesRemovedCount: 0,
   orderIntervalMs: 5000,
   dayNumber: 1,
   bankedCurrency: 0,
@@ -100,6 +105,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'START_SHIFT': {
       const rulebook = state.shiftConfig?.rulebook ?? []
       const initiallyUnlocked = rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= 0).length
+      const initiallyRemoved = rulebook.filter(
+        (r) => r.removedAtSeconds !== undefined && r.removedAtSeconds <= 0,
+      ).length
       const first = state.shiftConfig ? generateProceduralTransaction(state.shiftConfig) : null
       return {
         ...state,
@@ -110,12 +118,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         colleaguePingSchedule: buildColleaguePingSchedule(state.shiftConfig?.durationSeconds ?? 180),
         msSinceLastSpawn: 0,
         rulesUnlockedCount: initiallyUnlocked,
+        rulesRemovedCount: initiallyRemoved,
         orderIntervalMs: action.orderIntervalMs,
       }
     }
 
     case 'TICK': {
-      if (state.screen !== 'shift') return state
+      if (state.screen !== 'shift' || state.isPaused) return state
       const nextSeconds = state.secondsRemaining - 1
       if (nextSeconds <= 0) {
         const netRevenue = state.totals.revenue - state.totals.revenueLost
@@ -165,9 +174,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         land(generateProceduralTransaction(config))
       }
 
-      // Rulebook unlocks: compare elapsed time before/after this tick.
+      // Rulebook unlocks/removals: compare counts before/after this tick.
       let chatMessages = state.chatMessages
       let rulesUnlockedCount = state.rulesUnlockedCount
+      let rulesRemovedCount = state.rulesRemovedCount
       if (config) {
         const nowUnlocked = config.rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= elapsed).length
         if (nowUnlocked > rulesUnlockedCount) {
@@ -179,6 +189,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             timestamp: Date.now(),
           }
           chatMessages = [ruleUpdateMessage, ...chatMessages].slice(0, 5)
+        }
+
+        const nowRemoved = config.rulebook.filter(
+          (r) => r.removedAtSeconds !== undefined && r.removedAtSeconds <= elapsed,
+        ).length
+        if (nowRemoved > rulesRemovedCount) {
+          rulesRemovedCount = nowRemoved
+          const ruleRemovedMessage: ChatMessage = {
+            id: nextChatId(),
+            sender: 'Compliance',
+            text: pickRandom(RULE_REMOVED_LINES),
+            timestamp: Date.now(),
+          }
+          chatMessages = [ruleRemovedMessage, ...chatMessages].slice(0, 5)
         }
       }
 
@@ -206,6 +230,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         msSinceLastSpawn,
         chatMessages,
         rulesUnlockedCount,
+        rulesRemovedCount,
       }
     }
 
@@ -285,6 +310,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'DISMISS_CHAT':
       return { ...state, chatMessages: state.chatMessages.filter((m) => m.id !== action.id) }
+
+    case 'PAUSE_SHIFT':
+      return state.screen === 'shift' ? { ...state, isPaused: true } : state
+
+    case 'RESUME_SHIFT':
+      return { ...state, isPaused: false }
 
     case 'PURCHASE_UPGRADE': {
       if (state.unlockedUpgrades[action.upgrade] || state.bankedCurrency < action.cost) return state

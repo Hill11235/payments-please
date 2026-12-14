@@ -50,15 +50,18 @@ function buildCleanProfile(): Transaction {
     cvvMatch: true,
     avsMatch: 'full',
     fundingType: pick(['credit', 'credit', 'credit', 'debit']),
+    numFailedPaymentAttempts: 0,
   }
 
   const telemetry: TelemetryDetails = {
     deviceId: `DEV-${randomInt(100000, 999999)}`,
     isNewDeviceForAccount: false,
+    deviceOS: pick(['Windows', 'macOS', 'iOS', 'Android', 'Linux']),
     ipAddress: `${randomInt(10, 230)}.${randomInt(0, 255)}.${randomInt(0, 255)}.${randomInt(1, 254)}`,
     ipCountry: country,
     billingCountry: country,
     shippingCountry: country,
+    shippingAddressType: 'residential',
     sessionVelocity: 1,
     isKnownProxyOrVpn: false,
     accountAgeDays: randomInt(30, 1200),
@@ -99,8 +102,10 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.card.cvvMatch = pick([true, false])
       mutated.card.avsMatch = pick(['none', 'partial'])
       mutated.card.fundingType = pick(['prepaid', 'prepaid', 'credit'])
+      mutated.card.numFailedPaymentAttempts = randomInt(1, 4)
       mutated.telemetry.ipCountry = pick(COUNTRIES.filter((c) => c !== mutated.telemetry.billingCountry))
       mutated.telemetry.shippingCountry = mutated.telemetry.ipCountry
+      mutated.telemetry.shippingAddressType = pick(['freight_forwarder', 'po_box', 'residential'])
       mutated.telemetry.isNewDeviceForAccount = true
       mutated.telemetry.accountAgeDays = randomInt(0, 2)
       mutated.telemetry.ordersLast24hFromEmail = randomInt(2, 5)
@@ -149,6 +154,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.telemetry.shippingCountry = pick(
         COUNTRIES.filter((c) => c !== mutated.telemetry.billingCountry && c !== mutated.telemetry.ipCountry),
       )
+      mutated.telemetry.shippingAddressType = pick(['freight_forwarder', 'residential'])
       mutated.flavorFlags = ['frequent_flyer']
       mutated.narrativeNote =
         'Account dormant for months, just placed several orders in the last hour from a device never seen on it before, shipping to a brand-new address.'

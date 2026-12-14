@@ -13,21 +13,41 @@ export const SHIFT1_RULEBOOK: RulebookRule[] = [
     id: 'r3',
     text: 'PREVENT if IP country does not match Billing country.',
     isMisleading: true,
+    // Pulled partway through the shift — Compliance changed its mind, no explanation given.
+    removedAtSeconds: 60,
   },
   {
     id: 'r4',
     text: 'PREVENT if Shipping country does not match Billing country.',
     isMisleading: true,
+    removedAtSeconds: 140,
   },
   {
     id: 'r5',
     text: 'ALLOW if CVV matches and AVS is "full".',
   },
-  // Injected partway through Shift 1 to show the player rules keep piling up — and still don't work.
+  // Injected partway through the shift to show the player rules keep piling up — and still don't work.
   {
     id: 'r6',
     text: 'URGENT MEMO: PREVENT any order over $1,000 where AVS match is not "full".',
     isMisleading: true,
     availableFromSeconds: 90,
+  },
+  {
+    id: 'r7',
+    text: 'PREVENT any order with 2+ failed payment attempts beforehand.',
+    availableFromSeconds: 45,
+  },
+  {
+    id: 'r8',
+    text: 'PREVENT if shipping address is a freight forwarder or PO box.',
+    isMisleading: true,
+    availableFromSeconds: 120,
+  },
+  {
+    id: 'r9',
+    text: 'URGENT: rule r6 above has been rescinded pending legal review. Ignore it.',
+    availableFromSeconds: 150,
+    removedAtSeconds: 170,
   },
 ]

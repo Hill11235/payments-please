@@ -17,15 +17,18 @@ export interface CardDetails {
   cvvMatch: boolean
   avsMatch: 'full' | 'partial' | 'none'
   fundingType: 'credit' | 'debit' | 'prepaid'
+  numFailedPaymentAttempts: number // failed auths on this card before this one went through
 }
 
 export interface TelemetryDetails {
   deviceId: string
   isNewDeviceForAccount: boolean // true = never seen on this account before
+  deviceOS: 'Windows' | 'macOS' | 'iOS' | 'Android' | 'Linux'
   ipAddress: string
   ipCountry: string
   billingCountry: string
   shippingCountry: string
+  shippingAddressType: 'residential' | 'freight_forwarder' | 'po_box'
   sessionVelocity: number // orders from this device/session in last hour
   isKnownProxyOrVpn: boolean
   accountAgeDays: number
@@ -121,6 +124,8 @@ export interface RulebookRule {
   isMisleading?: boolean
   /** Seconds elapsed into the shift before this rule is added to the book. 0/undefined = available from the start. */
   availableFromSeconds?: number
+  /** Seconds elapsed into the shift when this rule is yanked from the book. undefined = never removed. */
+  removedAtSeconds?: number
 }
 
 export interface ShiftUpgrade {
@@ -141,6 +146,8 @@ export interface ShiftConfig {
   rulebook: RulebookRule[]
   queuePacing: {
     baseIntervalMs: number // time between new orders arriving
+    snailMs: number // slowest point of the briefing-screen pacing slider
+    bigDataMs: number // fastest point of the briefing-screen pacing slider
     spikeMultiplier?: number // Shift 3 flash-sale spike
     spikeStartAtSeconds?: number
   }
@@ -206,6 +213,7 @@ export interface GameState {
   lastStamp: StampType | null
   chatMessages: ChatMessage[]
   selectedCitationId: string | null
+  isPaused: boolean
 
   // Spawn engine state — lives here (not module-level closures) so the reducer
   // stays pure and safe under React StrictMode's double-invoke dev behavior.
@@ -215,6 +223,7 @@ export interface GameState {
   colleaguePingSchedule: number[] // elapsed-second thresholds for "Overfriendly Colleague" pings
   msSinceLastSpawn: number
   rulesUnlockedCount: number
+  rulesRemovedCount: number
   orderIntervalMs: number // player-chosen base pacing for this shift, set on the briefing screen
 
   // Persists across days (NOT reset by BRIEF_SHIFT/NEXT_DAY, only by GO_TO_TITLE)

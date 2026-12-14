@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SHIFT_1_CONFIG } from '../../game/shiftConfigs/shift1.config'
+import { buildShiftConfigForDay } from '../../game/shiftConfigs/shift1.config'
 import { chargebackRatePct, conversionRatePct } from '../../game/scoring'
 import { useGame } from '../../game/gameContext'
 import type { UpgradeState } from '../../game/types'
@@ -160,7 +160,7 @@ export function EndOfShiftModal() {
         )}
 
         <button
-          onClick={() => dispatch({ type: 'NEXT_DAY', shiftConfig: SHIFT_1_CONFIG })}
+          onClick={() => dispatch({ type: 'NEXT_DAY', shiftConfig: buildShiftConfigForDay(state.dayNumber + 1) })}
           className="font-pixel mt-3 w-full rounded-sm border-2 border-amber bg-amber/10 py-3 text-xl tracking-widest text-amber transition hover:bg-amber/20 active:translate-y-0.5"
         >
           NEXT DAY

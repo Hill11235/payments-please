@@ -8,7 +8,11 @@ interface RulebookCardProps {
 }
 
 export function RulebookCard({ rules, elapsedSeconds }: RulebookCardProps) {
-  const visibleRules = rules.filter((rule) => (rule.availableFromSeconds ?? 0) <= elapsedSeconds)
+  const visibleRules = rules.filter(
+    (rule) =>
+      (rule.availableFromSeconds ?? 0) <= elapsedSeconds &&
+      (rule.removedAtSeconds === undefined || elapsedSeconds < rule.removedAtSeconds),
+  )
 
   return (
     <div className="space-y-2 text-sm">

@@ -8,7 +8,15 @@ export function LeftPanel() {
   return (
     <div className="flex h-full w-full flex-col border-r-2 border-amber-dim/60 bg-desk-bg-light">
       <div className="border-b border-amber-dim/40 px-2 py-1">
-        <div className="font-pixel text-sm text-amber">CHECKOUT QUEUE</div>
+        <div className="flex items-center justify-between">
+          <div className="font-pixel text-sm text-amber">CHECKOUT QUEUE</div>
+          <div
+            className="font-mono-term rounded-sm border border-amber-dim/50 bg-black/20 px-1.5 py-0.5 text-[11px] text-paper/70"
+            title="Orders waiting in the queue"
+          >
+            {queue.length} waiting
+          </div>
+        </div>
         <div className="max-h-40 space-y-1 overflow-y-auto py-1">
           {activeTransaction && (
             <div className="rounded-sm border border-terminal-green/50 bg-black/30 px-2 py-1 text-xs text-terminal-green">

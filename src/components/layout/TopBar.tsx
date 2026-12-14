@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { chargebackRatePct } from '../../game/scoring'
 import { useGame } from '../../game/gameContext'
 import { ConfirmEndShiftModal } from '../feedback/ConfirmEndShiftModal'
+import { PauseModal } from '../feedback/PauseModal'
 
 function formatTime(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -31,6 +32,13 @@ export function TopBar() {
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => dispatch({ type: 'PAUSE_SHIFT' })}
+              title="Pause"
+              className="font-pixel rounded-sm border border-paper/30 px-2 py-0.5 text-xs tracking-wide text-paper/70 transition hover:border-amber hover:text-amber"
+            >
+              ⏸
+            </button>
             <div className={lowTime ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
               ⏱ {formatTime(secondsRemaining)}
             </div>
@@ -62,6 +70,8 @@ export function TopBar() {
           onCancel={() => setConfirmOpen(false)}
         />
       )}
+
+      {state.isPaused && <PauseModal onResume={() => dispatch({ type: 'RESUME_SHIFT' })} />}
     </>
   )
 }

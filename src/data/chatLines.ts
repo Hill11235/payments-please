@@ -14,6 +14,16 @@ export const HEAD_OF_RISK_CHARGEBACK_LINES = [
   "Somewhere, a fraud ring is naming their boat after you.",
   "That card was reported stolen in three countries and you still said yes.",
   "Compliance asked if we have a 'quality control process'. I showed them your last stamp.",
+  "The issuing bank sent a strongly worded email. In all caps. Every word.",
+  "I had to explain to the board what a 'card testing ring' is. Using your last hour as the example.",
+  "You ALLOWed a brand-new account, zero history, buying gift cards in bulk. Bold strategy.",
+  "The fraudster thanks you for your service. No, really, they said that. In the dispute notes.",
+  "We're one chargeback away from the bank putting us on a 'watch list'. One.",
+  "I've started a folder called 'Questionable Decisions'. It's just screenshots of your stamps.",
+  "Someone used a VPN, a disposable email, AND a prepaid card. You still said yes. How.",
+  "The chargeback fee alone paid for a nice lunch. For the fraudster, not for us.",
+  "I'm not saying you're the problem, I'm just saying the problem started when your shift did.",
+  "The account was two minutes old. TWO MINUTES. That's not a customer, that's a tripwire.",
 ]
 
 export const VP_GROWTH_FALSE_POSITIVE_LINES = [
@@ -31,6 +41,16 @@ export const VP_GROWTH_FALSE_POSITIVE_LINES = [
   "That customer is never shopping with us again, and honestly, I don't blame them.",
   "You just PREVENTED someone buying a coffee machine. A COFFEE MACHINE.",
   "I'm starting to think you enjoy saying no to money.",
+  "A loyal customer of THREE YEARS just got treated like a smuggler. For a candle.",
+  "I had to comp that order out of my own pocket to keep the review from going public.",
+  "Our 'customer-first' banner is right above your desk. Have you read it. Even once.",
+  "That was a repeat customer with fourteen clean orders. Fourteen. And you still said no.",
+  "You PREVENTED someone's birthday gift. It's in the notes. There was a card. With a bow.",
+  "Growth team morale is at an all-time low and somehow it correlates perfectly with your shift start time.",
+  "I don't want to say you're bad for business, but the spreadsheet says it for me.",
+  "That customer tweeted a screenshot of the rejection email. It has 4,000 likes. Not the good kind.",
+  "We lost a sale to a competitor because you took eleven minutes to say no to a candle.",
+  "I had to personally apologize to someone for being treated like a cartel financier over a backpack.",
 ]
 
 export const RULE_UPDATE_LINES = [
@@ -40,6 +60,24 @@ export const RULE_UPDATE_LINES = [
   "Someone in Legal read one article about fraud and now we have a new rule. Enjoy.",
   "Breaking: the rulebook grew again. It's basically a novel at this point.",
   "New rule incoming. It will not fix the actual problem, but it will look good in an audit.",
+  "Compliance held a 'brainstorm' and now there's a new rule. We don't know what else happened in there.",
+  "Updated rulebook. Same energy, more paragraphs.",
+  "A consultant billed us $40,000 to suggest a rule you could've guessed. Here it is.",
+  "New rule, effective immediately, communicated to you with zero notice. As tradition demands.",
+  "The rulebook has grown another limb. Nobody asked if it wanted one.",
+]
+
+export const RULE_REMOVED_LINES = [
+  "Compliance just deleted a rule. No explanation given. None requested.",
+  "That rule you just memorized? Gone. Never happened. Moving on.",
+  "Legal retracted a memo. Apparently it was 'never official'. Sure.",
+  "A rule just vanished from the book like it was never there. Spooky.",
+  "Someone above Compliance overruled Compliance. We don't ask who.",
+  "The rulebook just got shorter. Don't get used to it.",
+  "Turns out that rule was 'legally unenforceable'. We found out after you memorized it.",
+  "Compliance revoked a rule mid-shift. They called it 'agile'.",
+  "Whoever wrote that rule has left the company. The rule is leaving too.",
+  "That rule is now 'under internal review', which means it's gone and nobody will say why.",
 ]
 
 export const OVERFRIENDLY_COLLEAGUE_LINES = [
@@ -58,6 +96,20 @@ export const OVERFRIENDLY_COLLEAGUE_LINES = [
   "hypothetically, how many stamps would it take to stamp your way out of a trench coat.",
   "just learned the vending machine takes exact change only. we live in a society.",
   "sorry for the essay but I really think ducks are just little feathery conspiracy theorists.",
+  "unrelated but is it weird that I know the vending machine's restock schedule by heart now.",
+  "hot take: the stapler on the third floor is cursed. don't @ me.",
+  "quick q, is a hot pocket a sandwich too or is that a separate debate entirely.",
+  "my horoscope said 'avoid conflict today' and then I opened my inbox. rude.",
+  "just found out 'fortnight' is a real word and not just a game. two weeks, apparently. wild.",
+  "someone set their status to 'in a meeting' and then I saw them in the kitchen. the audacity.",
+  "if the printer jams one more time I'm going to start believing it has opinions about me specifically.",
+  "not fraud related but I think the office plant is fake and has been for months. nobody's watered it.",
+  "genuinely cannot stop thinking about whether penguins have knees. please help.",
+  "I tried to make tea in the break room and the kettle made a noise I can only describe as 'betrayed'.",
+  "ok serious question, why do we say 'after dark' when it's technically after light. anyway hi.",
+  "someone left a mystery tupperware in the fridge since Tuesday. it has achieved sentience.",
+  "my new personality trait is being suspicious of the beige car in the parking lot. no reason.",
+  "if you had to fight one rulebook rule in hand to hand combat which one and why.",
 ]
 
 export function pickRandom<T>(arr: T[]): T {

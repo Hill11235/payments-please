@@ -29,10 +29,21 @@ export function PaymentTelemetryCard({ tx, highlightRisk = false }: PaymentTelem
       <Row label="FUNDING" value={card.fundingType.toUpperCase()} warn={warn(card.fundingType === 'prepaid')} />
       <Row label="CVV MATCH" value={card.cvvMatch ? 'YES' : 'NO'} warn={warn(!card.cvvMatch)} />
       <Row label="AVS MATCH" value={card.avsMatch.toUpperCase()} warn={warn(card.avsMatch !== 'full')} />
+      <Row
+        label="FAILED ATTEMPTS"
+        value={String(card.numFailedPaymentAttempts)}
+        warn={warn(card.numFailedPaymentAttempts >= 2)}
+      />
       <Row label="BILLING COUNTRY" value={telemetry.billingCountry} />
       <Row label="IP COUNTRY" value={telemetry.ipCountry} warn={warn(ipMismatch)} />
       <Row label="SHIP COUNTRY" value={telemetry.shippingCountry} warn={warn(shipMismatch)} />
+      <Row
+        label="SHIP ADDRESS TYPE"
+        value={telemetry.shippingAddressType.replace('_', ' ').toUpperCase()}
+        warn={warn(telemetry.shippingAddressType !== 'residential')}
+      />
       <Row label="DEVICE ID" value={telemetry.deviceId} />
+      <Row label="DEVICE OS" value={telemetry.deviceOS} />
       <Row
         label="DEVICE HISTORY"
         value={telemetry.isNewDeviceForAccount ? 'NEVER SEEN BEFORE' : 'RECOGNIZED'}
