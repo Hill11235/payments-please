@@ -2,6 +2,7 @@ import {
   BANK_ISSUERS,
   CART_ITEMS,
   COUNTRIES,
+  DISPOSABLE_EMAIL_DOMAINS,
   EMAIL_DOMAINS,
   FIRST_NAMES,
   LAST_NAMES,
@@ -40,16 +41,22 @@ function buildCleanProfile(): Transaction {
     issuerCountry: country,
     cvvMatch: true,
     avsMatch: 'full',
+    fundingType: pick(['credit', 'credit', 'credit', 'debit']),
   }
 
   const telemetry: TelemetryDetails = {
     deviceId: `DEV-${randomInt(100000, 999999)}`,
+    isNewDeviceForAccount: false,
     ipAddress: `${randomInt(10, 230)}.${randomInt(0, 255)}.${randomInt(0, 255)}.${randomInt(1, 254)}`,
     ipCountry: country,
     billingCountry: country,
     shippingCountry: country,
     sessionVelocity: 1,
     isKnownProxyOrVpn: false,
+    accountAgeDays: randomInt(30, 1200),
+    ordersLast24hFromEmail: 1,
+    priorChargebacksOnFile: 0,
+    emailDomainType: 'personal',
   }
 
   return {
@@ -83,8 +90,14 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.isFraud = true
       mutated.card.cvvMatch = pick([true, false])
       mutated.card.avsMatch = pick(['none', 'partial'])
+      mutated.card.fundingType = pick(['prepaid', 'prepaid', 'credit'])
       mutated.telemetry.ipCountry = pick(COUNTRIES.filter((c) => c !== mutated.telemetry.billingCountry))
       mutated.telemetry.shippingCountry = mutated.telemetry.ipCountry
+      mutated.telemetry.isNewDeviceForAccount = true
+      mutated.telemetry.accountAgeDays = randomInt(0, 2)
+      mutated.telemetry.ordersLast24hFromEmail = randomInt(2, 5)
+      mutated.telemetry.emailDomainType = 'disposable'
+      mutated.email = `${mutated.email.split('@')[0]}@${pick(DISPOSABLE_EMAIL_DOMAINS)}`
       mutated.narrativeNote = `Issuer: ${pick(BANK_ISSUERS)}. Card reported used across mismatched geos.`
       break
     }
@@ -95,6 +108,8 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       // claiming "I never received this" after genuinely receiving it.
       mutated.card.cvvMatch = true
       mutated.card.avsMatch = 'full'
+      mutated.telemetry.accountAgeDays = randomInt(100, 900)
+      mutated.telemetry.priorChargebacksOnFile = randomInt(1, 3)
       mutated.narrativeNote = 'Buyer history shows repeat "item not received" disputes.'
       break
     }
@@ -104,8 +119,31 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.telemetry.ipCountry = pick(COUNTRIES.filter((c) => c !== mutated.telemetry.billingCountry))
       mutated.telemetry.shippingCountry = mutated.telemetry.ipCountry
       mutated.card.avsMatch = 'partial'
+      mutated.telemetry.accountAgeDays = randomInt(400, 1500)
+      mutated.telemetry.priorChargebacksOnFile = 0
+      mutated.telemetry.isNewDeviceForAccount = false
       mutated.flavorFlags = ['frequent_flyer']
       mutated.narrativeNote = 'Travelling customer — billing/IP mismatch from a trip, not fraud.'
+      break
+    }
+
+    case 'account_takeover': {
+      // Looks like our favorite kind of customer (old account, no chargebacks,
+      // "frequent flyer" flag) — but the device, velocity and shipping address
+      // all say someone else is driving. The lesson: don't trust the loyalty
+      // flag on its own.
+      mutated.isFraud = true
+      mutated.telemetry.accountAgeDays = randomInt(400, 1500)
+      mutated.telemetry.priorChargebacksOnFile = 0
+      mutated.telemetry.isNewDeviceForAccount = true
+      mutated.telemetry.ordersLast24hFromEmail = randomInt(2, 4)
+      mutated.card.avsMatch = pick(['none', 'partial'])
+      mutated.telemetry.shippingCountry = pick(
+        COUNTRIES.filter((c) => c !== mutated.telemetry.billingCountry && c !== mutated.telemetry.ipCountry),
+      )
+      mutated.flavorFlags = ['frequent_flyer']
+      mutated.narrativeNote =
+        'Account dormant for months, just placed several orders in the last hour from a device never seen on it before, shipping to a brand-new address.'
       break
     }
 

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useGame } from '../../game/gameContext'
 import type { ChatMessage } from '../../game/types'
 
-const AUTO_DISMISS_MS = 6000
+const AUTO_DISMISS_MS = 8000
 
 const SENDER_STYLE: Record<ChatMessage['sender'], string> = {
   'Head of Risk': 'border-alarm-red text-alarm-red',
@@ -18,15 +18,15 @@ function ChatBubble({ message, onDismiss }: { message: ChatMessage; onDismiss: (
 
   return (
     <div
-      className={`animate-citation-feed w-72 rounded-sm border-2 bg-desk-bg-light px-3 py-2 shadow-2xl ${SENDER_STYLE[message.sender]}`}
+      className={`animate-citation-feed w-96 rounded-sm border-2 bg-desk-bg-light px-4 py-3 shadow-2xl ${SENDER_STYLE[message.sender]}`}
     >
-      <div className="font-pixel mb-1 flex items-center justify-between text-sm">
+      <div className="font-pixel mb-1.5 flex items-center justify-between text-lg">
         <span>{message.sender}</span>
-        <button onClick={onDismiss} className="opacity-50 hover:opacity-100">
+        <button onClick={onDismiss} className="text-base opacity-50 hover:opacity-100">
           ✕
         </button>
       </div>
-      <div className="font-mono-term text-xs leading-snug text-paper">{message.text}</div>
+      <div className="font-mono-term text-sm leading-snug text-paper">{message.text}</div>
     </div>
   )
 }

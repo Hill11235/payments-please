@@ -45,7 +45,6 @@ export const initialState: GameState = {
   chatMessages: [],
   selectedCitationId: null,
   spawnPool: [],
-  spawnCursor: 0,
   msSinceLastSpawn: 0,
   rulesUnlockedCount: 0,
 }
@@ -80,7 +79,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         queue: [],
         activeTransaction: first ?? null,
         spawnPool: restPool,
-        spawnCursor: 0,
         msSinceLastSpawn: 0,
         rulesUnlockedCount: initiallyUnlocked,
       }
@@ -106,10 +104,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       let msSinceLastSpawn = state.msSinceLastSpawn + TICK_MS
       let queue = state.queue
       let spawnPool = state.spawnPool
+      let activeTransaction = state.activeTransaction
       if (msSinceLastSpawn >= interval && spawnPool.length > 0) {
         msSinceLastSpawn = 0
-        queue = [...queue, spawnPool[0]]
-        spawnPool = spawnPool.slice(1)
+        const [newTx, ...restSpawn] = spawnPool
+        spawnPool = restSpawn
+        // If the desk is empty, put the new order straight on it — otherwise it
+        // would sit in `queue` forever, since only STAMP/SELECT_FROM_QUEUE ever
+        // promote a queued order to the desk.
+        if (!activeTransaction) {
+          activeTransaction = newTx
+        } else {
+          queue = [...queue, newTx]
+        }
       }
 
       // Rulebook unlocks: compare elapsed time before/after this tick.
@@ -134,6 +141,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         secondsRemaining: nextSeconds,
         queue,
+        activeTransaction,
         spawnPool,
         msSinceLastSpawn,
         chatMessages,
@@ -196,10 +204,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'SELECT_FROM_QUEUE': {
       const idx = state.queue.findIndex((tx) => tx.id === action.id)
-      if (idx === -1 || !state.activeTransaction) return state
+      if (idx === -1) return state
       const clicked = state.queue[idx]
       const queue = [...state.queue]
-      queue[idx] = state.activeTransaction
+      if (state.activeTransaction) {
+        queue[idx] = state.activeTransaction
+      } else {
+        queue.splice(idx, 1)
+      }
       return { ...state, queue, activeTransaction: clicked }
     }
 

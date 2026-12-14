@@ -36,6 +36,10 @@ export const EMAIL_DOMAINS = [
   'zentomail.com',
 ]
 
+export const DISPOSABLE_EMAIL_DOMAINS = ['tempmailbox.com', 'burneraddress.io', 'quickdrop.email', 'inboxghost.net']
+
+export const CORPORATE_EMAIL_DOMAINS = ['alpineconsulting.com', 'meridiangroup.co', 'northfieldpartners.com']
+
 export const COUNTRIES = ['US', 'GB', 'DE', 'CH', 'SG', 'NG', 'BR', 'FR', 'JP', 'AU']
 
 export const CART_ITEMS = [

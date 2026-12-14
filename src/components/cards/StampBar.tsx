@@ -6,29 +6,45 @@ interface StampBarProps {
   disabled?: boolean
 }
 
-const STAMP_STYLES: Record<StampType, string> = {
-  ALLOW: 'bg-stamp-allow/90 hover:bg-stamp-allow border-stamp-allow text-paper',
-  PREVENT: 'bg-stamp-prevent/90 hover:bg-stamp-prevent border-stamp-prevent text-paper',
-  SEND_3DS: 'bg-stamp-3ds/90 hover:bg-stamp-3ds border-stamp-3ds text-paper',
+const STAMP_COLOR_CLASS: Record<StampType, string> = {
+  ALLOW: 'border-stamp-allow text-stamp-allow',
+  PREVENT: 'border-stamp-prevent text-stamp-prevent',
+  SEND_3DS: 'border-stamp-3ds text-stamp-3ds',
 }
 
 const STAMP_LABELS: Record<StampType, string> = {
   ALLOW: 'ALLOW',
   PREVENT: 'PREVENT',
-  SEND_3DS: 'SEND 3DS',
+  SEND_3DS: 'SEND\n3DS',
+}
+
+const STAMP_ROTATION: Record<StampType, number> = {
+  ALLOW: -5,
+  PREVENT: 4,
+  SEND_3DS: -3,
 }
 
 export function StampBar({ availableStamps, onStamp, disabled }: StampBarProps) {
   return (
-    <div className="flex gap-3">
+    <div className="flex items-end gap-8">
       {availableStamps.map((stamp) => (
         <button
           key={stamp}
           disabled={disabled}
           onClick={() => onStamp(stamp)}
-          className={`font-pixel rounded-sm border-2 px-5 py-2.5 text-xl tracking-widest shadow-lg transition active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 ${STAMP_STYLES[stamp]}`}
+          style={{ transform: `rotate(${STAMP_ROTATION[stamp]}deg)` }}
+          className="group flex flex-col items-center disabled:cursor-not-allowed disabled:opacity-30"
         >
-          {STAMP_LABELS[stamp]}
+          {/* handle */}
+          <div className="h-4 w-10 rounded-t-sm bg-ink/80 shadow transition group-active:translate-y-1" />
+          {/* stamp head */}
+          <div
+            className={`font-pixel flex h-28 w-28 flex-col items-center justify-center rounded-full border-[7px] border-double bg-paper/0 text-center text-xl leading-none tracking-widest shadow-xl transition duration-100 group-hover:scale-105 group-active:translate-y-1 group-active:scale-95 group-active:brightness-125 ${STAMP_COLOR_CLASS[stamp]}`}
+          >
+            {STAMP_LABELS[stamp].split('\n').map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
         </button>
       ))}
     </div>

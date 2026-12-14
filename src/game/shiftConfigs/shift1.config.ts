@@ -20,14 +20,15 @@ export const SHIFT_1_CONFIG: ShiftConfig = {
     baseIntervalMs: 5000,
   },
   proceduralMix: {
-    cleanRatio: 0.55,
+    cleanRatio: 0.5,
     archetypeWeights: {
-      stolen_card: 0.35,
+      stolen_card: 0.3,
       friendly_fraud: 0.1,
-      vip_false_positive_bait: 0.2,
+      vip_false_positive_bait: 0.15,
+      account_takeover: 0.15,
     },
   },
-  scriptedTransactionIds: ['ORD-H001'],
+  scriptedTransactionIds: ['ORD-H001', 'ORD-H002'],
   scoringTargets: {
     maxChargebackRatePct: 10,
     maxFalsePositives: 3,

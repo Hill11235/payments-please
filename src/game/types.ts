@@ -16,16 +16,22 @@ export interface CardDetails {
   issuerCountry: string // ISO country code
   cvvMatch: boolean
   avsMatch: 'full' | 'partial' | 'none'
+  fundingType: 'credit' | 'debit' | 'prepaid'
 }
 
 export interface TelemetryDetails {
   deviceId: string
+  isNewDeviceForAccount: boolean // true = never seen on this account before
   ipAddress: string
   ipCountry: string
   billingCountry: string
   shippingCountry: string
   sessionVelocity: number // orders from this device/session in last hour
   isKnownProxyOrVpn: boolean
+  accountAgeDays: number
+  ordersLast24hFromEmail: number
+  priorChargebacksOnFile: number
+  emailDomainType: 'personal' | 'disposable' | 'corporate'
 }
 
 export interface RavelinSignals {
@@ -198,7 +204,6 @@ export interface GameState {
   // Spawn engine state — lives here (not module-level closures) so the reducer
   // stays pure and safe under React StrictMode's double-invoke dev behavior.
   spawnPool: Transaction[]
-  spawnCursor: number
   msSinceLastSpawn: number
   rulesUnlockedCount: number
 }

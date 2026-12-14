@@ -19,6 +19,7 @@ export function PaymentTelemetryCard({ tx }: { tx: Transaction }) {
       <div className="mb-1 font-pixel text-lg text-terminal-green">CARD &amp; TELEMETRY</div>
       <Row label="SCHEME" value={`${card.scheme} ····${card.last4}`} />
       <Row label="BIN" value={`${card.bin} (${card.issuerCountry})`} />
+      <Row label="FUNDING" value={card.fundingType.toUpperCase()} warn={card.fundingType === 'prepaid'} />
       <Row label="CVV MATCH" value={card.cvvMatch ? 'YES' : 'NO'} warn={!card.cvvMatch} />
       <Row
         label="AVS MATCH"
@@ -30,9 +31,30 @@ export function PaymentTelemetryCard({ tx }: { tx: Transaction }) {
       <Row label="SHIP COUNTRY" value={telemetry.shippingCountry} warn={shipMismatch} />
       <Row label="DEVICE ID" value={telemetry.deviceId} />
       <Row
+        label="DEVICE HISTORY"
+        value={telemetry.isNewDeviceForAccount ? 'NEVER SEEN BEFORE' : 'RECOGNIZED'}
+        warn={telemetry.isNewDeviceForAccount}
+      />
+      <Row
         label="VPN/PROXY"
         value={telemetry.isKnownProxyOrVpn ? 'DETECTED' : 'NONE'}
         warn={telemetry.isKnownProxyOrVpn}
+      />
+      <Row label="ACCOUNT AGE" value={`${telemetry.accountAgeDays}d`} warn={telemetry.accountAgeDays < 3} />
+      <Row
+        label="ORDERS/24H (EMAIL)"
+        value={String(telemetry.ordersLast24hFromEmail)}
+        warn={telemetry.ordersLast24hFromEmail >= 2}
+      />
+      <Row
+        label="PRIOR CHARGEBACKS"
+        value={String(telemetry.priorChargebacksOnFile)}
+        warn={telemetry.priorChargebacksOnFile > 0}
+      />
+      <Row
+        label="EMAIL TYPE"
+        value={telemetry.emailDomainType.toUpperCase()}
+        warn={telemetry.emailDomainType === 'disposable'}
       />
       {tx.isScripted && tx.narrativeNote && (
         <div className="mt-2 border-t border-terminal-green/20 pt-1 text-terminal-green/70">
