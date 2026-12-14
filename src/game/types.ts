@@ -1,0 +1,182 @@
+// ----- Transaction -----
+
+export type FraudArchetype =
+  | 'clean'
+  | 'stolen_card'
+  | 'friendly_fraud'
+  | 'device_ring'
+  | 'card_testing_bot'
+  | 'account_takeover'
+  | 'vip_false_positive_bait' // looks suspicious but is legit
+
+export interface CardDetails {
+  bin: string // first 6 digits
+  last4: string
+  scheme: 'VISA' | 'MASTERCARD' | 'AMEX'
+  issuerCountry: string // ISO country code
+  cvvMatch: boolean
+  avsMatch: 'full' | 'partial' | 'none'
+}
+
+export interface TelemetryDetails {
+  deviceId: string
+  ipAddress: string
+  ipCountry: string
+  billingCountry: string
+  shippingCountry: string
+  sessionVelocity: number // orders from this device/session in last hour
+  isKnownProxyOrVpn: boolean
+}
+
+export interface RavelinSignals {
+  // Progressively "unlocked" per shift — undefined until that shift's upgrade is active
+  graphNetworkId?: string // links to a GraphNetwork, Shift 2+
+  mlRiskScore?: number // 0-100, Shift 3+
+  recommended3DS?: boolean // Shift 3+
+}
+
+export interface CartItem {
+  name: string
+  qty: number
+  unitPrice: number
+}
+
+export interface Transaction {
+  id: string
+  timestampInQueue: number
+  customerName: string
+  email: string
+  cartItems: CartItem[]
+  orderTotal: number
+  currency: string
+  card: CardDetails
+  telemetry: TelemetryDetails
+  ravelin: RavelinSignals
+
+  // Ground truth (hidden from player, used for scoring)
+  isFraud: boolean
+  archetype: FraudArchetype
+  isScripted: boolean // true = hardcoded "hero" transaction
+  narrativeNote?: string // flavor text for citation slips / debrief
+
+  flavorFlags?: string[] // e.g. ["frequent_flyer", "repeat_customer"]
+}
+
+/**
+ * Player-facing decision labels (parody-branded, not Ravelin's own terms):
+ * ALLOW = let the order through, PREVENT = stop the order, SEND_3DS = step-up auth.
+ */
+export type PlayerDecision = 'ALLOW' | 'PREVENT' | 'SEND_3DS'
+
+export interface DecisionOutcome {
+  transactionId: string
+  decision: PlayerDecision
+  correct: boolean
+  revenueDelta: number
+  chargebackIncurred: boolean
+  falsePositive: boolean
+  citationIssued: boolean
+  citationText?: string
+}
+
+// ----- Graph Network (Shift 2+) -----
+
+export type GraphNodeType = 'order' | 'device' | 'email' | 'card' | 'address'
+
+export interface GraphNode {
+  id: string
+  type: GraphNodeType
+  label: string // e.g. masked card hash, device ID
+  isFraudConfirmed: boolean // true = known chargeback-linked entity
+  isCurrentOrder?: boolean // highlights the order under review
+}
+
+export interface GraphEdge {
+  source: string // GraphNode id
+  target: string // GraphNode id
+  relation: 'shared_device' | 'shared_email' | 'shared_card' | 'shared_address'
+}
+
+export interface GraphNetwork {
+  id: string
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  ringSummary?: string
+}
+
+// ----- Shift Config -----
+
+export type StampType = 'ALLOW' | 'PREVENT' | 'SEND_3DS'
+
+export interface RulebookRule {
+  id: string
+  text: string // e.g. "PREVENT if IP country != Billing country"
+  isMisleading?: boolean
+}
+
+export interface ShiftUpgrade {
+  graphWidget: boolean
+  mlRiskBadge: boolean
+  threeDSStamp: boolean
+  autoClearLowRisk: boolean
+  bulkBlock: boolean
+}
+
+export interface ShiftConfig {
+  id: 1 | 2 | 3
+  title: string
+  briefingText: string
+  durationSeconds: number
+  availableStamps: StampType[]
+  upgrades: ShiftUpgrade
+  rulebook: RulebookRule[]
+  queuePacing: {
+    baseIntervalMs: number // time between new orders arriving
+    spikeMultiplier?: number // Shift 3 flash-sale spike
+    spikeStartAtSeconds?: number
+  }
+  proceduralMix: {
+    cleanRatio: number // ~0.7 overall, tuned per shift
+    archetypeWeights: Partial<Record<FraudArchetype, number>>
+  }
+  scriptedTransactionIds: string[] // pulls from data/heroTransactions
+  scoringTargets: {
+    maxChargebackRatePct: number
+    maxFalsePositives: number
+    minConversionRatePct: number
+  }
+}
+
+// ----- Game state -----
+
+export type GameScreen = 'title' | 'briefing' | 'shift' | 'summary'
+
+export interface ShiftTotals {
+  revenue: number
+  revenueLost: number
+  chargebacks: number
+  falsePositives: number
+  decisionsCorrect: number
+  decisionsTotal: number
+  ordersProcessed: number
+  ordersAbandoned: number
+}
+
+export interface CitationSlip {
+  id: string
+  text: string
+  kind: 'chargeback' | 'false_positive' | 'info'
+  timestamp: number
+}
+
+export interface GameState {
+  screen: GameScreen
+  shiftConfig: ShiftConfig | null
+  queue: Transaction[]
+  activeTransaction: Transaction | null
+  secondsRemaining: number
+  totals: ShiftTotals
+  citations: CitationSlip[]
+  lastOutcome: DecisionOutcome | null
+  lastStamp: StampType | null
+}

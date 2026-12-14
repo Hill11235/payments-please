@@ -1,0 +1,43 @@
+import { useState } from 'react'
+import { useSynthAudio } from '../../audio/useSynthAudio'
+import { useGame } from '../../game/gameContext'
+import { SHIFT_1_CONFIG } from '../../game/shiftConfigs/shift1.config'
+
+export function TitleScreen() {
+  const { dispatch } = useGame()
+  const { playStampThud } = useSynthAudio()
+  const [slammed, setSlammed] = useState(false)
+
+  const handleStart = () => {
+    playStampThud('allow')
+    setSlammed(true)
+    setTimeout(() => dispatch({ type: 'BRIEF_SHIFT', shiftConfig: SHIFT_1_CONFIG }), 300)
+  }
+
+  return (
+    <div className="flex h-screen w-screen flex-col items-center justify-center gap-10 bg-desk-bg">
+      <div className="text-center">
+        <h1
+          className={`font-pixel text-7xl tracking-widest text-amber transition-transform ${
+            slammed ? 'scale-105' : ''
+          }`}
+        >
+          PAYMENTS, PLEASE
+        </h1>
+        <p className="mt-2 font-mono-term text-sm text-paper/60">
+          Shop Authstozka — Glory to Conversion
+        </p>
+      </div>
+      <button
+        onClick={handleStart}
+        className="font-pixel rounded-sm border-2 border-amber bg-amber/10 px-8 py-3 text-2xl tracking-widest text-amber shadow-lg transition hover:bg-amber/20 active:translate-y-0.5"
+      >
+        CLOCK IN
+      </button>
+      <p className="font-mono-term max-w-md text-center text-xs text-paper/40">
+        Inspect each order. ALLOW the good ones, PREVENT the bad ones. The Head of Risk and the VP
+        of Growth are both watching.
+      </p>
+    </div>
+  )
+}
