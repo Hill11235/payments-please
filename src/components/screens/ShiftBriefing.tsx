@@ -1,8 +1,6 @@
 import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
-import { buildSpawnPool } from '../../game/transactionGenerator'
-
-const TOTAL_ORDERS_PER_SHIFT = 26
+import { buildHeroSchedule } from '../../game/transactionGenerator'
 
 export function ShiftBriefing() {
   const { state, dispatch } = useGame()
@@ -13,8 +11,8 @@ export function ShiftBriefing() {
     const heroes = config.scriptedTransactionIds
       .map((id) => HERO_TRANSACTIONS[id])
       .filter(Boolean)
-    const spawnPool = buildSpawnPool(config, heroes, TOTAL_ORDERS_PER_SHIFT)
-    dispatch({ type: 'START_SHIFT', spawnPool })
+    const heroSchedule = buildHeroSchedule(config.durationSeconds, heroes)
+    dispatch({ type: 'START_SHIFT', heroSchedule })
   }
 
   return (

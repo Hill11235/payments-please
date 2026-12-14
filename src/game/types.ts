@@ -188,6 +188,11 @@ export interface ChatMessage {
   timestamp: number
 }
 
+export interface HeroScheduleEntry {
+  elapsedThreshold: number // seconds into the shift when this hero order should spawn
+  tx: Transaction
+}
+
 export interface GameState {
   screen: GameScreen
   shiftConfig: ShiftConfig | null
@@ -203,7 +208,9 @@ export interface GameState {
 
   // Spawn engine state — lives here (not module-level closures) so the reducer
   // stays pure and safe under React StrictMode's double-invoke dev behavior.
-  spawnPool: Transaction[]
+  // Procedural orders are generated on demand (endlessly, until the timer ends);
+  // only the scripted hero orders need a schedule since they're finite.
+  heroSchedule: HeroScheduleEntry[]
   msSinceLastSpawn: number
   rulesUnlockedCount: number
 }

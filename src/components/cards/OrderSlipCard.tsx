@@ -11,6 +11,12 @@ export function OrderSlipCard({ tx }: { tx: Transaction }) {
         <div className="text-xs uppercase opacity-60">Customer</div>
         <div>{tx.customerName}</div>
         <div className="text-xs opacity-70">{tx.email}</div>
+        {tx.flavorFlags?.includes('frequent_flyer') && (
+          <div className="font-pixel mt-1.5 inline-flex items-center gap-1.5 rounded-sm border-2 border-amber bg-amber px-2 py-1 text-sm tracking-wide text-ink shadow-md">
+            <span className="text-base">★</span>
+            <span>FREQUENT FLYER — REPEAT CUSTOMER</span>
+          </div>
+        )}
       </div>
       <div>
         <div className="text-xs uppercase opacity-60">Cart</div>
@@ -26,11 +32,6 @@ export function OrderSlipCard({ tx }: { tx: Transaction }) {
         <span className="text-xs uppercase opacity-60">Total</span>
         <span className="font-pixel text-2xl">${tx.orderTotal.toFixed(2)}</span>
       </div>
-      {tx.flavorFlags?.includes('frequent_flyer') && (
-        <div className="bg-amber/20 px-1.5 py-0.5 text-xs text-amber-dim">
-          ★ Frequent flyer / repeat customer
-        </div>
-      )}
     </div>
   )
 }

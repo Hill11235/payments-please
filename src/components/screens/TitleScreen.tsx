@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import gameLogo from '../../assets/branding/game_logo.jpeg'
 import { useSynthAudio } from '../../audio/useSynthAudio'
 import { useGame } from '../../game/gameContext'
@@ -10,10 +10,20 @@ export function TitleScreen() {
   const [slammed, setSlammed] = useState(false)
 
   const handleStart = () => {
+    if (slammed) return
     playStampThud('allow')
     setSlammed(true)
     setTimeout(() => dispatch({ type: 'BRIEF_SHIFT', shiftConfig: SHIFT_1_CONFIG }), 300)
   }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'c') handleStart()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slammed])
 
   return (
     <div className="flex h-screen w-screen flex-col items-center justify-center gap-10 bg-desk-bg">

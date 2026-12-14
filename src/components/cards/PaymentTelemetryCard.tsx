@@ -2,9 +2,9 @@ import type { Transaction } from '../../game/types'
 
 function Row({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className="flex items-center justify-between border-b border-terminal-green/10 py-0.5">
+    <div className="flex items-center justify-between border-b border-ink/10 py-0.5">
       <span className="opacity-70">{label}</span>
-      <span className={warn ? 'text-alarm-red' : ''}>{value}</span>
+      <span className={warn ? 'font-bold text-alarm-red' : ''}>{value}</span>
     </div>
   )
 }
@@ -16,7 +16,7 @@ export function PaymentTelemetryCard({ tx }: { tx: Transaction }) {
 
   return (
     <div className="font-mono-term text-xs leading-relaxed">
-      <div className="mb-1 font-pixel text-lg text-terminal-green">CARD &amp; TELEMETRY</div>
+      <div className="mb-1 font-pixel text-lg text-ink">CARD &amp; TELEMETRY</div>
       <Row label="SCHEME" value={`${card.scheme} ····${card.last4}`} />
       <Row label="BIN" value={`${card.bin} (${card.issuerCountry})`} />
       <Row label="FUNDING" value={card.fundingType.toUpperCase()} warn={card.fundingType === 'prepaid'} />
@@ -57,7 +57,7 @@ export function PaymentTelemetryCard({ tx }: { tx: Transaction }) {
         warn={telemetry.emailDomainType === 'disposable'}
       />
       {tx.isScripted && tx.narrativeNote && (
-        <div className="mt-2 border-t border-terminal-green/20 pt-1 text-terminal-green/70">
+        <div className="mt-2 border-t border-ink/20 pt-1 italic text-ink/70">
           NOTE: {tx.narrativeNote}
         </div>
       )}

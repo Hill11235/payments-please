@@ -26,7 +26,7 @@ const STAMP_ROTATION: Record<StampType, number> = {
 
 export function StampBar({ availableStamps, onStamp, disabled }: StampBarProps) {
   return (
-    <div className="flex items-end gap-8">
+    <div className="flex items-end gap-12">
       {availableStamps.map((stamp) => (
         <button
           key={stamp}
@@ -36,10 +36,10 @@ export function StampBar({ availableStamps, onStamp, disabled }: StampBarProps) 
           className="group flex flex-col items-center disabled:cursor-not-allowed disabled:opacity-30"
         >
           {/* handle */}
-          <div className="h-4 w-10 rounded-t-sm bg-ink/80 shadow transition group-active:translate-y-1" />
+          <div className="h-5 w-14 rounded-t-sm bg-ink/80 shadow transition group-active:translate-y-1" />
           {/* stamp head */}
           <div
-            className={`font-pixel flex h-28 w-28 flex-col items-center justify-center rounded-full border-[7px] border-double bg-paper/0 text-center text-xl leading-none tracking-widest shadow-xl transition duration-100 group-hover:scale-105 group-active:translate-y-1 group-active:scale-95 group-active:brightness-125 ${STAMP_COLOR_CLASS[stamp]}`}
+            className={`font-pixel flex h-40 w-40 flex-col items-center justify-center gap-0.5 rounded-full border-[9px] border-double bg-paper/0 text-center text-3xl leading-none tracking-widest shadow-xl transition duration-100 group-hover:scale-105 group-active:translate-y-1 group-active:scale-95 group-active:brightness-125 ${STAMP_COLOR_CLASS[stamp]}`}
           >
             {STAMP_LABELS[stamp].split('\n').map((line) => (
               <span key={line}>{line}</span>

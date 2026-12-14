@@ -1,10 +1,12 @@
 import { HEAD_OF_RISK_CHARGEBACK_LINES, RULE_UPDATE_LINES, VP_GROWTH_FALSE_POSITIVE_LINES, pickRandom } from '../data/chatLines'
 import { resolveDecision } from './scoring'
+import { generateProceduralTransaction } from './transactionGenerator'
 import type {
   ChatMessage,
   CitationSlip,
   DecisionOutcome,
   GameState,
+  HeroScheduleEntry,
   PlayerDecision,
   ShiftConfig,
   Transaction,
@@ -13,7 +15,7 @@ import type {
 export type GameAction =
   | { type: 'GO_TO_TITLE' }
   | { type: 'BRIEF_SHIFT'; shiftConfig: ShiftConfig }
-  | { type: 'START_SHIFT'; spawnPool: Transaction[] }
+  | { type: 'START_SHIFT'; heroSchedule: HeroScheduleEntry[] }
   | { type: 'TICK' }
   | { type: 'STAMP'; decision: PlayerDecision }
   | { type: 'CLEAR_OUTCOME' }
@@ -44,7 +46,7 @@ export const initialState: GameState = {
   lastStamp: null,
   chatMessages: [],
   selectedCitationId: null,
-  spawnPool: [],
+  heroSchedule: [],
   msSinceLastSpawn: 0,
   rulesUnlockedCount: 0,
 }
@@ -70,15 +72,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
     case 'START_SHIFT': {
-      const [first, ...restPool] = action.spawnPool
       const rulebook = state.shiftConfig?.rulebook ?? []
       const initiallyUnlocked = rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= 0).length
+      const first = state.shiftConfig ? generateProceduralTransaction(state.shiftConfig) : null
       return {
         ...state,
         screen: 'shift',
         queue: [],
-        activeTransaction: first ?? null,
-        spawnPool: restPool,
+        activeTransaction: first,
+        heroSchedule: action.heroSchedule,
         msSinceLastSpawn: 0,
         rulesUnlockedCount: initiallyUnlocked,
       }
@@ -101,29 +103,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         interval = interval / config.queuePacing.spikeMultiplier
       }
 
+      const elapsed = config ? config.durationSeconds - nextSeconds : 0
+
       let msSinceLastSpawn = state.msSinceLastSpawn + TICK_MS
       let queue = state.queue
-      let spawnPool = state.spawnPool
+      let heroSchedule = state.heroSchedule
       let activeTransaction = state.activeTransaction
-      if (msSinceLastSpawn >= interval && spawnPool.length > 0) {
+
+      // Land a new order on the desk if it's empty, otherwise onto the back of the queue.
+      const land = (newTx: Transaction) => {
+        if (!activeTransaction) activeTransaction = newTx
+        else queue = [...queue, newTx]
+      }
+
+      // Scripted hero orders spawn once their scheduled moment in the shift arrives,
+      // independent of the regular pacing interval.
+      const dueHeroIndex = heroSchedule.findIndex((h) => h.elapsedThreshold <= elapsed)
+      if (dueHeroIndex !== -1) {
+        land(heroSchedule[dueHeroIndex].tx)
+        heroSchedule = heroSchedule.filter((_, i) => i !== dueHeroIndex)
+      }
+
+      // Regular procedural orders keep arriving on the pacing interval for the
+      // whole shift — there's no finite pool to run out of.
+      if (msSinceLastSpawn >= interval && config) {
         msSinceLastSpawn = 0
-        const [newTx, ...restSpawn] = spawnPool
-        spawnPool = restSpawn
-        // If the desk is empty, put the new order straight on it — otherwise it
-        // would sit in `queue` forever, since only STAMP/SELECT_FROM_QUEUE ever
-        // promote a queued order to the desk.
-        if (!activeTransaction) {
-          activeTransaction = newTx
-        } else {
-          queue = [...queue, newTx]
-        }
+        land(generateProceduralTransaction(config))
       }
 
       // Rulebook unlocks: compare elapsed time before/after this tick.
       let chatMessages = state.chatMessages
       let rulesUnlockedCount = state.rulesUnlockedCount
       if (config) {
-        const elapsed = config.durationSeconds - nextSeconds
         const nowUnlocked = config.rulebook.filter((r) => (r.availableFromSeconds ?? 0) <= elapsed).length
         if (nowUnlocked > rulesUnlockedCount) {
           rulesUnlockedCount = nowUnlocked
@@ -142,7 +153,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         secondsRemaining: nextSeconds,
         queue,
         activeTransaction,
-        spawnPool,
+        heroSchedule,
         msSinceLastSpawn,
         chatMessages,
         rulesUnlockedCount,

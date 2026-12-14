@@ -7,7 +7,15 @@ import {
   FIRST_NAMES,
   LAST_NAMES,
 } from '../data/namePools'
-import type { CardDetails, CartItem, FraudArchetype, ShiftConfig, TelemetryDetails, Transaction } from './types'
+import type {
+  CardDetails,
+  CartItem,
+  FraudArchetype,
+  HeroScheduleEntry,
+  ShiftConfig,
+  TelemetryDetails,
+  Transaction,
+} from './types'
 
 let idCounter = 0
 function nextId(): string {
@@ -171,32 +179,16 @@ export function generateProceduralTransaction(config: ShiftConfig): Transaction 
   return applyArchetype(buildCleanProfile(), 'clean')
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr]
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
-
 /**
- * Builds the full spawn pool for a shift: scripted hero transactions interleaved
- * with procedurally generated filler, roughly matching the 70/30 real-game/hero mix.
- *
- * Hero transactions are spliced in at guaranteed, evenly-spread positions within
- * the first 80% of the pool (rather than left to a random shuffle) so they always
- * spawn, and with enough time left in the shift for the player to actually see them.
+ * Schedules the shift's scripted "hero" transactions at evenly-spread points in
+ * time (10%-80% of the shift duration) rather than leaving their appearance to
+ * chance. Regular procedural orders are generated on demand by the reducer as
+ * the shift runs, so there's no finite pool to exhaust.
  */
-export function buildSpawnPool(config: ShiftConfig, heroTransactions: Transaction[], totalCount: number): Transaction[] {
-  const proceduralCount = Math.max(0, totalCount - heroTransactions.length)
-  const pool = shuffle(Array.from({ length: proceduralCount }, () => generateProceduralTransaction(config)))
-
-  heroTransactions.forEach((hero, i) => {
+export function buildHeroSchedule(durationSeconds: number, heroTransactions: Transaction[]): HeroScheduleEntry[] {
+  return heroTransactions.map((tx, i) => {
     const fraction = (i + 1) / (heroTransactions.length + 1)
-    const insertIndex = Math.min(pool.length, Math.round(fraction * pool.length * 0.8))
-    pool.splice(insertIndex, 0, hero)
+    const elapsedThreshold = Math.round(durationSeconds * (0.1 + fraction * 0.7))
+    return { elapsedThreshold, tx }
   })
-
-  return pool.map((tx, i) => ({ ...tx, timestampInQueue: i }))
 }
