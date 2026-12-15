@@ -310,14 +310,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         chatMessages,
         queue: rest,
         activeTransaction: nextActive ?? null,
-        pendingAutoDecision: nextActive ? autoPilotStamp(state, nextActive) : null,
+        // Don't flag the newly-promoted order for auto-pilot yet — that waits
+        // until CLEAR_OUTCOME, once the manual stamp animation has finished,
+        // so the two animations never overlap.
         lastOutcome: outcome,
         lastStamp: action.decision,
       }
     }
 
     case 'CLEAR_OUTCOME':
-      return { ...state, lastOutcome: null, lastStamp: null }
+      return {
+        ...state,
+        lastOutcome: null,
+        lastStamp: null,
+        pendingAutoDecision: state.activeTransaction ? autoPilotStamp(state, state.activeTransaction) : null,
+      }
 
     case 'END_SHIFT': {
       const netRevenue = state.totals.revenue - state.totals.revenueLost

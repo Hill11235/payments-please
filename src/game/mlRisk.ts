@@ -102,10 +102,13 @@ export function computeMlRisk(tx: Transaction): { score: number; reasons: string
 
   if (ravelin.graphNetwork) {
     const hops = shortestHopsToFraud(ravelin.graphNetwork)
+    // Any confirmed path to fraud is worth flagging — even a longer one — so a
+    // graph-only ring never scores as cleanly as a genuinely clean order and
+    // slip through Auto Approve/Reject undetected.
     if (hops !== null && hops <= 2) {
       score += 35
       reasons.push(`${hops} hop${hops === 1 ? '' : 's'} from a confirmed fraud order in the graph network`)
-    } else if (hops !== null && hops <= 4) {
+    } else if (hops !== null) {
       score += 16
       reasons.push(`${hops} hops from a confirmed fraud order in the graph network`)
     }
