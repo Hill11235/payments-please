@@ -202,6 +202,12 @@ export interface HeroScheduleEntry {
   tx: Transaction
 }
 
+/** Configurable confidence bands for the Auto Approve/Reject upgrade. */
+export interface AutoPilotThresholds {
+  allowMax: number // ML risk scores at or below this auto-ALLOW
+  preventMin: number // ML risk scores at or above this auto-PREVENT
+}
+
 export interface GameState {
   screen: GameScreen
   shiftConfig: ShiftConfig | null
@@ -215,6 +221,8 @@ export interface GameState {
   chatMessages: ChatMessage[]
   selectedCitationId: string | null
   isPaused: boolean
+  autoPilotThresholds: AutoPilotThresholds
+  pendingAutoDecision: StampType | null
 
   // Spawn engine state — lives here (not module-level closures) so the reducer
   // stays pure and safe under React StrictMode's double-invoke dev behavior.

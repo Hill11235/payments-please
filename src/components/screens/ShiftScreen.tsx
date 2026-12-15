@@ -10,9 +10,11 @@ import { OrderSlipCard } from '../cards/OrderSlipCard'
 import { PaymentTelemetryCard } from '../cards/PaymentTelemetryCard'
 import { RulebookCard } from '../cards/RulebookCard'
 import { StampBar } from '../cards/StampBar'
+import { AutoPilotPanel } from '../cards/AutoPilotPanel'
 import { ChatPingStack } from '../feedback/ChatPingStack'
 import { CitationDetailModal } from '../feedback/CitationDetailModal'
 import { StampOverlay } from '../feedback/StampOverlay'
+import { AutoDecisionOverlay } from '../feedback/AutoDecisionOverlay'
 import { Desk } from '../layout/Desk'
 import { LeftPanel } from '../layout/LeftPanel'
 import { TopBar } from '../layout/TopBar'
@@ -79,7 +81,7 @@ export function ShiftScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.lastOutcome])
 
-  const stampingDisabled = !activeTransaction || !!lastStamp || state.isPaused
+  const stampingDisabled = !activeTransaction || !!lastStamp || state.isPaused || !!state.pendingAutoDecision
 
   const handleStamp = (stamp: StampType) => {
     playStampThud(stamp === 'ALLOW' ? 'allow' : 'prevent')
@@ -203,6 +205,18 @@ export function ShiftScreen() {
             />
           </div>
 
+          {state.unlockedUpgrades.autoPilot && (
+            <div className="absolute bottom-6 left-6">
+              <AutoPilotPanel
+                allowMax={state.autoPilotThresholds.allowMax}
+                preventMin={state.autoPilotThresholds.preventMin}
+                onChange={(allowMax, preventMin) =>
+                  dispatch({ type: 'SET_AUTO_PILOT_THRESHOLDS', allowMax, preventMin })
+                }
+              />
+            </div>
+          )}
+
           {!activeTransaction && (
             <div className="absolute inset-0 flex items-center justify-center font-pixel text-3xl text-amber/60">
               WAITING FOR NEXT ORDER…
@@ -211,6 +225,16 @@ export function ShiftScreen() {
 
           {lastStamp && (
             <StampOverlay stamp={lastStamp} onDone={() => dispatch({ type: 'CLEAR_OUTCOME' })} />
+          )}
+
+          {state.pendingAutoDecision && activeTransaction && (
+            <AutoDecisionOverlay
+              key={activeTransaction.id}
+              stamp={state.pendingAutoDecision}
+              customerName={activeTransaction.customerName}
+              orderId={activeTransaction.id}
+              onDone={() => dispatch({ type: 'RESOLVE_AUTO_DECISION' })}
+            />
           )}
         </div>
       </div>

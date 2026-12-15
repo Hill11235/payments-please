@@ -166,12 +166,12 @@ export function EndOfShiftModal() {
               />
               <UpgradeOption
                 name="Ravelin Auto Approve/Reject"
-                description="Lets the ML score auto-resolve the obvious cases, so you only review the ambiguous middle."
+                description="Auto-resolves orders with the most confident ML scores, stamping them before they ever hit your desk."
                 cost={UPGRADE_COSTS.autoPilot}
                 owned={state.unlockedUpgrades.autoPilot}
-                affordable={false}
-                locked
-                lockedReason="Coming soon"
+                affordable={state.unlockedUpgrades.mlSystem && state.bankedCurrency >= UPGRADE_COSTS.autoPilot}
+                locked={!state.unlockedUpgrades.mlSystem}
+                lockedReason="Requires Ravelin ML Risk System"
                 onBuy={() => buyUpgrade('autoPilot')}
               />
             </div>

@@ -16,9 +16,25 @@ import type {
   HeroScheduleEntry,
   PlayerDecision,
   ShiftConfig,
+  StampType,
   Transaction,
   UpgradeState,
 } from './types'
+
+const DEFAULT_AUTO_ALLOW_MAX = 15
+const DEFAULT_AUTO_PREVENT_MIN = 85
+
+// Auto Approve/Reject upgrade: only the most confident ML scores get
+// auto-resolved — everything in the ambiguous middle still lands on the desk
+// for the player to review.
+function autoPilotStamp(state: GameState, tx: Transaction): StampType | null {
+  if (!state.unlockedUpgrades.autoPilot) return null
+  const score = tx.ravelin.mlRiskScore
+  if (score === undefined) return null
+  if (score <= state.autoPilotThresholds.allowMax) return 'ALLOW'
+  if (score >= state.autoPilotThresholds.preventMin) return 'PREVENT'
+  return null
+}
 
 export type GameAction =
   | { type: 'GO_TO_TITLE' }
@@ -34,6 +50,8 @@ export type GameAction =
   | { type: 'DISMISS_CHAT'; id: string }
   | { type: 'PAUSE_SHIFT' }
   | { type: 'RESUME_SHIFT' }
+  | { type: 'RESOLVE_AUTO_DECISION' }
+  | { type: 'SET_AUTO_PILOT_THRESHOLDS'; allowMax: number; preventMin: number }
   | { type: 'PURCHASE_UPGRADE'; upgrade: keyof UpgradeState; cost: number }
   | { type: 'NEXT_DAY'; shiftConfig: ShiftConfig }
 
@@ -59,6 +77,8 @@ export const initialState: GameState = {
   chatMessages: [],
   selectedCitationId: null,
   isPaused: false,
+  autoPilotThresholds: { allowMax: DEFAULT_AUTO_ALLOW_MAX, preventMin: DEFAULT_AUTO_PREVENT_MIN },
+  pendingAutoDecision: null,
   heroSchedule: [],
   colleaguePingSchedule: [],
   msSinceLastSpawn: 0,
@@ -115,6 +135,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         screen: 'shift',
         queue: [],
         activeTransaction: first,
+        pendingAutoDecision: first ? autoPilotStamp(state, first) : null,
         heroSchedule: action.heroSchedule,
         colleaguePingSchedule: buildColleaguePingSchedule(state.shiftConfig?.durationSeconds ?? 180),
         msSinceLastSpawn: 0,
@@ -153,11 +174,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       let queue = state.queue
       let heroSchedule = state.heroSchedule
       let activeTransaction = state.activeTransaction
+      let chatMessages = state.chatMessages
+      let landedOnDesk: Transaction | null = null
 
       // Land a new order on the desk if it's empty, otherwise onto the back of the queue.
       const land = (newTx: Transaction) => {
-        if (!activeTransaction) activeTransaction = newTx
-        else queue = [...queue, newTx]
+        if (!activeTransaction) {
+          activeTransaction = newTx
+          landedOnDesk = newTx
+        } else {
+          queue = [...queue, newTx]
+        }
       }
 
       // Scripted hero orders spawn once their scheduled moment in the shift arrives,
@@ -175,8 +202,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         land(generateProceduralTransaction(config))
       }
 
+      // If a freshly-landed order is one the Auto Approve/Reject upgrade is confident
+      // about, flag it for the auto-stamp animation instead of waiting on the player.
+      const pendingAutoDecision = landedOnDesk
+        ? autoPilotStamp(state, landedOnDesk)
+        : state.pendingAutoDecision
+
       // Rulebook unlocks/removals: compare counts before/after this tick.
-      let chatMessages = state.chatMessages
       let rulesUnlockedCount = state.rulesUnlockedCount
       let rulesRemovedCount = state.rulesRemovedCount
       if (config) {
@@ -232,6 +264,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         chatMessages,
         rulesUnlockedCount,
         rulesRemovedCount,
+        pendingAutoDecision,
       }
     }
 
@@ -277,6 +310,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         chatMessages,
         queue: rest,
         activeTransaction: nextActive ?? null,
+        pendingAutoDecision: nextActive ? autoPilotStamp(state, nextActive) : null,
         lastOutcome: outcome,
         lastStamp: action.decision,
       }
@@ -318,6 +352,62 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESUME_SHIFT':
       return { ...state, isPaused: false }
 
+    case 'RESOLVE_AUTO_DECISION': {
+      if (!state.activeTransaction || !state.pendingAutoDecision) return state
+      const tx = state.activeTransaction
+      const decision = state.pendingAutoDecision
+      const outcome: DecisionOutcome = resolveDecision(tx, decision)
+      const totals = { ...state.totals }
+      totals.ordersProcessed += 1
+      totals.decisionsTotal += 1
+      if (outcome.correct) totals.decisionsCorrect += 1
+      if (outcome.chargebackIncurred) totals.chargebacks += 1
+      if (outcome.falsePositive) totals.falsePositives += 1
+      if (outcome.revenueDelta >= 0) totals.revenue += outcome.revenueDelta
+      else totals.revenueLost += Math.abs(outcome.revenueDelta)
+
+      let citations = state.citations
+      let chatMessages = state.chatMessages
+      if (outcome.citationIssued) {
+        const newCitation: CitationSlip = {
+          id: `${outcome.transactionId}-citation-${Date.now()}`,
+          text: outcome.citationText ?? '',
+          detail: outcome.citationDetail ?? '',
+          kind: outcome.chargebackIncurred ? 'chargeback' : 'false_positive',
+          timestamp: Date.now(),
+          decision,
+          transactionSnapshot: tx,
+        }
+        citations = [newCitation, ...citations].slice(0, 30)
+
+        const chatMessage: ChatMessage = outcome.chargebackIncurred
+          ? { id: nextChatId(), sender: 'Head of Risk', text: pickRandom(HEAD_OF_RISK_CHARGEBACK_LINES), timestamp: Date.now() }
+          : { id: nextChatId(), sender: 'VP of Growth', text: pickRandom(VP_GROWTH_FALSE_POSITIVE_LINES), timestamp: Date.now() }
+        chatMessages = [chatMessage, ...chatMessages].slice(0, 5)
+      }
+
+      const [nextActive, ...rest] = state.queue
+
+      return {
+        ...state,
+        totals,
+        citations,
+        chatMessages,
+        queue: rest,
+        activeTransaction: nextActive ?? null,
+        pendingAutoDecision: nextActive ? autoPilotStamp(state, nextActive) : null,
+      }
+    }
+
+    case 'SET_AUTO_PILOT_THRESHOLDS':
+      return {
+        ...state,
+        autoPilotThresholds: {
+          allowMax: Math.min(Math.max(0, Math.round(action.allowMax)), 49),
+          preventMin: Math.max(Math.min(100, Math.round(action.preventMin)), 51),
+        },
+      }
+
     case 'PURCHASE_UPGRADE': {
       if (state.unlockedUpgrades[action.upgrade] || state.bankedCurrency < action.cost) return state
       if (
@@ -327,7 +417,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state
       }
       if (action.upgrade === 'mlSystem' && !state.unlockedUpgrades.graphNetwork) return state
-      if (action.upgrade === 'autoPilot') return state // not implemented yet
+      if (action.upgrade === 'autoPilot' && !state.unlockedUpgrades.mlSystem) return state
       return {
         ...state,
         bankedCurrency: state.bankedCurrency - action.cost,
