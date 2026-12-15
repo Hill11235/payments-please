@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useSynthAudio } from '../../audio/useSynthAudio'
+import { GRAPH_NETWORK_RULE } from '../../data/rulebook'
 import { useGame } from '../../game/gameContext'
 import type { StampType } from '../../game/types'
 import { DraggableCard } from '../cards/DraggableCard'
+import { GraphNetworkCard } from '../cards/GraphNetworkCard'
 import { OrderSlipCard } from '../cards/OrderSlipCard'
 import { PaymentTelemetryCard } from '../cards/PaymentTelemetryCard'
 import { RulebookCard } from '../cards/RulebookCard'
@@ -63,6 +65,8 @@ export function ShiftScreen() {
 
   const elapsedSeconds = shiftConfig.durationSeconds - state.secondsRemaining
   const selectedCitation = citations.find((c) => c.id === selectedCitationId) ?? null
+  const hasGraphUpgrade = state.unlockedUpgrades.graphNetwork
+  const rulebookRules = hasGraphUpgrade ? [...shiftConfig.rulebook, GRAPH_NETWORK_RULE] : shiftConfig.rulebook
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">
@@ -100,6 +104,19 @@ export function ShiftScreen() {
                         highlightRisk={state.unlockedUpgrades.attributeHighlighting}
                       />
                     </DraggableCard>
+                    {hasGraphUpgrade && (
+                      <DraggableCard
+                        key={`graph-${activeTransaction.id}`}
+                        title="RAVELIN GRAPH NETWORK"
+                        initialPosition={{ x: 400, y: 380 }}
+                        zIndex={zIndexOf('graph')}
+                        onFocus={() => bringToFront('graph')}
+                        width={360}
+                        dropIn
+                      >
+                        <GraphNetworkCard network={activeTransaction.ravelin.graphNetwork} />
+                      </DraggableCard>
+                    )}
                   </>
                 )}
                 <DraggableCard
@@ -109,7 +126,7 @@ export function ShiftScreen() {
                   onFocus={() => bringToFront('rulebook')}
                   width={280}
                 >
-                  <RulebookCard rules={shiftConfig.rulebook} elapsedSeconds={elapsedSeconds} />
+                  <RulebookCard rules={rulebookRules} elapsedSeconds={elapsedSeconds} />
                 </DraggableCard>
               </>
             )}

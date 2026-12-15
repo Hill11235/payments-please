@@ -143,8 +143,7 @@ export function EndOfShiftModal() {
               description="Reveals hidden links between orders — shared devices, cards, addresses."
               cost={UPGRADE_COSTS.graphNetwork}
               owned={state.unlockedUpgrades.graphNetwork}
-              affordable={false}
-              locked
+              affordable={state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
               onBuy={() => buyUpgrade('graphNetwork')}
             />
             <UpgradeOption

@@ -61,15 +61,16 @@ export function buildShiftConfigForDay(day: number): ShiftConfig {
       bigDataMs: Math.round(BASE_BIG_DATA_MS * factor),
     },
     proceduralMix: {
-      cleanRatio: 0.5,
+      cleanRatio: 0.45,
       archetypeWeights: {
         stolen_card: 0.3,
         friendly_fraud: 0.1,
         vip_false_positive_bait: 0.15,
         account_takeover: 0.15,
+        device_ring: 0.1,
       },
     },
-    scriptedTransactionIds: ['ORD-H001', 'ORD-H002'],
+    scriptedTransactionIds: ['ORD-H001', 'ORD-H002', 'ORD-H003'],
     scoringTargets: {
       maxChargebackRatePct: 10,
       maxFalsePositives: 3,

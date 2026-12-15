@@ -1,5 +1,12 @@
 import type { RulebookRule } from '../game/types'
 
+// Not part of the static rulebook — appended client-side once the Ravelin
+// Graph Network upgrade is purchased, since it only makes sense with that panel visible.
+export const GRAPH_NETWORK_RULE: RulebookRule = {
+  id: 'graph-rule',
+  text: 'PREVENT if the order is 2 or fewer hops from a confirmed fraud node in the Ravelin Graph Network.',
+}
+
 export const SHIFT1_RULEBOOK: RulebookRule[] = [
   {
     id: 'r1',

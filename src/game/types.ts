@@ -38,10 +38,10 @@ export interface TelemetryDetails {
 }
 
 export interface RavelinSignals {
-  // Progressively "unlocked" per shift — undefined until that shift's upgrade is active
-  graphNetworkId?: string // links to a GraphNetwork, Shift 2+
-  mlRiskScore?: number // 0-100, Shift 3+
-  recommended3DS?: boolean // Shift 3+
+  // Progressively "unlocked" via the upgrade shop — undefined until that upgrade is purchased
+  graphNetwork?: GraphNetwork
+  mlRiskScore?: number // 0-100, ML system upgrade
+  recommended3DS?: boolean // ML system upgrade
 }
 
 export interface CartItem {
@@ -89,7 +89,7 @@ export interface DecisionOutcome {
   citationDetail?: string
 }
 
-// ----- Graph Network (Shift 2+) -----
+// ----- Graph Network -----
 
 export type GraphNodeType = 'order' | 'device' | 'email' | 'card' | 'address'
 
@@ -99,6 +99,8 @@ export interface GraphNode {
   label: string // e.g. masked card hash, device ID
   isFraudConfirmed: boolean // true = known chargeback-linked entity
   isCurrentOrder?: boolean // highlights the order under review
+  x: number // layout position, 0-100
+  y: number // layout position, 0-100
 }
 
 export interface GraphEdge {

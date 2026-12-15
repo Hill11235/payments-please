@@ -39,7 +39,20 @@ export const LOYALTY_ACCOUNT_TAKEOVER: Transaction = {
     priorChargebacksOnFile: 0,
     emailDomainType: 'personal',
   },
-  ravelin: {},
+  ravelin: {
+    graphNetwork: {
+      id: 'graph-ORD-H002',
+      nodes: [
+        { id: 'ORD-H002-self', type: 'order', label: 'ORD-H002', isFraudConfirmed: false, isCurrentOrder: true, x: 20, y: 50 },
+        { id: 'ORD-H002-decoy-0', type: 'device', label: 'Device DEV-991023', isFraudConfirmed: false, x: 60, y: 30 },
+        { id: 'ORD-H002-decoy-1', type: 'email', label: 'Email ***@quickmail.co', isFraudConfirmed: false, x: 60, y: 70 },
+      ],
+      edges: [
+        { source: 'ORD-H002-self', target: 'ORD-H002-decoy-0', relation: 'shared_device' },
+        { source: 'ORD-H002-self', target: 'ORD-H002-decoy-1', relation: 'shared_email' },
+      ],
+    },
+  },
   isFraud: true,
   archetype: 'account_takeover',
   isScripted: true,

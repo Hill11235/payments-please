@@ -11,6 +11,10 @@ import type {
   CardDetails,
   CartItem,
   FraudArchetype,
+  GraphEdge,
+  GraphNetwork,
+  GraphNode,
+  GraphNodeType,
   HeroScheduleEntry,
   ShiftConfig,
   TelemetryDetails,
@@ -161,6 +165,18 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       break
     }
 
+    case 'device_ring': {
+      // Deliberately left clean on every other signal — CVV, AVS, device,
+      // account age, email are all fine. The only tell is in the graph: this
+      // order shares a device/card/address with a confirmed fraud order a
+      // couple of hops away. The point: some rings can only be caught by
+      // looking at the network, not any one order's attributes.
+      mutated.isFraud = true
+      mutated.narrativeNote =
+        'Every individual signal on this order checks out. The only link to fraud is in the Ravelin Graph Network.'
+      break
+    }
+
     default:
       mutated.isFraud = false
   }
@@ -168,10 +184,104 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
   return mutated
 }
 
+const GRAPH_NODE_TYPES: GraphNodeType[] = ['device', 'email', 'card', 'address']
+
+function graphNodeLabel(type: GraphNodeType): string {
+  switch (type) {
+    case 'device':
+      return `Device DEV-${randomInt(1000, 9999)}`
+    case 'email':
+      return `Email ***@${pick(['mailbox.co', 'inboxly.net', 'getpost.io'])}`
+    case 'card':
+      return `Card ····${randomInt(1000, 9999)}`
+    case 'address':
+      return `Address #${randomInt(10, 999)}`
+    case 'order':
+      return `Order ORD-${randomInt(1000, 9999)}`
+  }
+}
+
+function relationForType(type: GraphNodeType): GraphEdge['relation'] {
+  switch (type) {
+    case 'device':
+      return 'shared_device'
+    case 'email':
+      return 'shared_email'
+    case 'card':
+      return 'shared_card'
+    default:
+      return 'shared_address'
+  }
+}
+
+/**
+ * Builds a small graph of shared entities (devices/cards/emails/addresses)
+ * around this order. Only `device_ring` orders get a short path to a
+ * confirmed-fraud node — everything else gets a few benign decoy
+ * connections so the panel isn't a dead giveaway on its own.
+ */
+function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNetwork {
+  const nodes: GraphNode[] = []
+  const edges: GraphEdge[] = []
+  const orderNodeId = `${orderId}-self`
+  nodes.push({ id: orderNodeId, type: 'order', label: orderId, isFraudConfirmed: false, isCurrentOrder: true, x: 8, y: 50 })
+
+  const connectsToFraud = archetype === 'device_ring'
+  const hopCount = connectsToFraud ? randomInt(2, 4) : 0
+
+  let prevId = orderNodeId
+  for (let i = 0; i < hopCount - 1; i++) {
+    const type = pick(GRAPH_NODE_TYPES)
+    const id = `${orderId}-mid-${i}`
+    const x = 8 + ((i + 1) / hopCount) * 76
+    nodes.push({ id, type, label: graphNodeLabel(type), isFraudConfirmed: false, x, y: 50 })
+    edges.push({ source: prevId, target: id, relation: relationForType(type) })
+    prevId = id
+  }
+
+  if (connectsToFraud) {
+    const fraudId = `${orderId}-fraud`
+    nodes.push({
+      id: fraudId,
+      type: 'order',
+      label: 'Confirmed Fraud Order',
+      isFraudConfirmed: true,
+      x: 88,
+      y: 50,
+    })
+    edges.push({ source: prevId, target: fraudId, relation: relationForType(pick(GRAPH_NODE_TYPES)) })
+  }
+
+  const decoyCount = randomInt(1, 2)
+  for (let i = 0; i < decoyCount; i++) {
+    const type = pick(GRAPH_NODE_TYPES)
+    const id = `${orderId}-decoy-${i}`
+    const attachable = nodes.filter((n) => !n.isFraudConfirmed)
+    const attachTo = pick(attachable)
+    nodes.push({
+      id,
+      type,
+      label: graphNodeLabel(type),
+      isFraudConfirmed: false,
+      x: Math.min(92, Math.max(8, attachTo.x + randomInt(-6, 6))),
+      y: i % 2 === 0 ? 20 : 80,
+    })
+    edges.push({ source: attachTo.id, target: id, relation: relationForType(type) })
+  }
+
+  return { id: `graph-${orderId}`, nodes, edges }
+}
+
+function finalize(tx: Transaction, archetype: FraudArchetype): Transaction {
+  const withArchetype = applyArchetype(tx, archetype)
+  withArchetype.ravelin.graphNetwork = buildGraphNetwork(withArchetype.id, archetype)
+  return withArchetype
+}
+
 export function generateProceduralTransaction(config: ShiftConfig): Transaction {
   const roll = Math.random()
   if (roll < config.proceduralMix.cleanRatio) {
-    return applyArchetype(buildCleanProfile(), 'clean')
+    return finalize(buildCleanProfile(), 'clean')
   }
 
   const weights = config.proceduralMix.archetypeWeights
@@ -180,9 +290,9 @@ export function generateProceduralTransaction(config: ShiftConfig): Transaction 
   let r = Math.random() * totalWeight
   for (const [archetype, weight] of entries) {
     r -= weight
-    if (r <= 0) return applyArchetype(buildCleanProfile(), archetype)
+    if (r <= 0) return finalize(buildCleanProfile(), archetype)
   }
-  return applyArchetype(buildCleanProfile(), 'clean')
+  return finalize(buildCleanProfile(), 'clean')
 }
 
 /**
