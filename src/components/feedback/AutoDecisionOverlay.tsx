@@ -9,8 +9,8 @@ interface AutoDecisionOverlayProps {
 }
 
 const STAMP_COLOR: Record<StampType, string> = {
-  ALLOW: 'border-stamp-allow text-stamp-allow',
-  PREVENT: 'border-stamp-prevent text-stamp-prevent',
+  ALLOW: 'text-stamp-allow',
+  PREVENT: 'text-stamp-prevent',
 }
 
 const STAMP_TEXT: Record<StampType, string> = {
@@ -39,11 +39,10 @@ export function AutoDecisionOverlay({ stamp, customerName, orderId, onDone }: Au
         <span className="font-mono-term text-xs tracking-[0.3em] text-accent-blue-bright">
           AUTO-PILOT — {customerName} · {orderId}
         </span>
-        <div
-          className={`animate-stamp-slam font-pixel rounded border-8 px-10 py-4 text-5xl font-bold tracking-widest ${STAMP_COLOR[stamp]}`}
-          style={{ background: 'rgba(0,0,0,0.05)' }}
-        >
-          {STAMP_TEXT[stamp]}
+        <div className="rounded-lg border border-dashed border-accent-blue-bright/70 p-1.5">
+          <div className={`stamp-impression animate-stamp-slam font-pixel text-5xl font-bold tracking-widest ${STAMP_COLOR[stamp]}`}>
+            <span className="stamp-impression__text">{STAMP_TEXT[stamp]}</span>
+          </div>
         </div>
       </div>
     </div>

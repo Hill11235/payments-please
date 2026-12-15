@@ -7,8 +7,8 @@ interface StampOverlayProps {
 }
 
 const STAMP_COLOR: Record<StampType, string> = {
-  ALLOW: 'border-stamp-allow text-stamp-allow',
-  PREVENT: 'border-stamp-prevent text-stamp-prevent',
+  ALLOW: 'text-stamp-allow',
+  PREVENT: 'text-stamp-prevent',
 }
 
 const STAMP_TEXT: Record<StampType, string> = {
@@ -25,10 +25,9 @@ export function StampOverlay({ stamp, onDone }: StampOverlayProps) {
   return (
     <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center">
       <div
-        className={`animate-stamp-slam font-pixel rounded border-8 px-10 py-4 text-6xl font-bold tracking-widest ${STAMP_COLOR[stamp]}`}
-        style={{ background: 'rgba(0,0,0,0.05)' }}
+        className={`stamp-impression animate-stamp-slam font-pixel text-6xl font-bold tracking-widest ${STAMP_COLOR[stamp]}`}
       >
-        {STAMP_TEXT[stamp]}
+        <span className="stamp-impression__text">{STAMP_TEXT[stamp]}</span>
       </div>
     </div>
   )
