@@ -3,17 +3,28 @@ import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
 import { buildHeroSchedule } from '../../game/transactionGenerator'
 
-const DEFAULT_SPEED = 50
+const DEFAULT_RATE_PER_MIN = 12
 
 function speedToIntervalMs(speed: number, snailMs: number, bigDataMs: number): number {
   const t = speed / 100
   return Math.round(Math.exp(Math.log(snailMs) + (Math.log(bigDataMs) - Math.log(snailMs)) * t))
 }
 
+function intervalMsToSpeed(intervalMs: number, snailMs: number, bigDataMs: number): number {
+  const t = (Math.log(intervalMs) - Math.log(snailMs)) / (Math.log(bigDataMs) - Math.log(snailMs))
+  return Math.min(100, Math.max(0, t * 100))
+}
+
+function rateToSpeed(ratePerMin: number, snailMs: number, bigDataMs: number): number {
+  return intervalMsToSpeed(60000 / ratePerMin, snailMs, bigDataMs)
+}
+
 export function ShiftBriefing() {
   const { state, dispatch } = useGame()
   const config = state.shiftConfig
-  const [speed, setSpeed] = useState(DEFAULT_SPEED)
+  const [speed, setSpeed] = useState(() =>
+    config ? Math.round(rateToSpeed(DEFAULT_RATE_PER_MIN, config.queuePacing.snailMs, config.queuePacing.bigDataMs)) : 50,
+  )
 
   const orderIntervalMs = config
     ? speedToIntervalMs(speed, config.queuePacing.snailMs, config.queuePacing.bigDataMs)
