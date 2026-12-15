@@ -45,7 +45,7 @@ export function buildShiftConfigForDay(day: number): ShiftConfig {
     id: 1,
     title: copy.title,
     briefingText: copy.briefingText,
-    durationSeconds: 180,
+    durationSeconds: 120,
     availableStamps: ['ALLOW', 'PREVENT'],
     upgrades: {
       graphWidget: false,
@@ -69,7 +69,7 @@ export function buildShiftConfigForDay(day: number): ShiftConfig {
         device_ring: 0.1,
       },
     },
-    scriptedTransactionIds: ['ORD-H001', 'ORD-H002', 'ORD-H003'],
+    scriptedTransactionIds: ['ORD-H001', 'ORD-H002', 'ORD-H003', 'ORD-H004', 'ORD-H005'],
     scoringTargets: {
       maxChargebackRatePct: 10,
       maxFalsePositives: 3,

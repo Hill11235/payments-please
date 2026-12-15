@@ -1,29 +1,16 @@
 import { useEffect, useState } from 'react'
 import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
+import { intervalMsToSpeed, speedToIntervalMs } from '../../game/pacing'
 import { buildHeroSchedule } from '../../game/transactionGenerator'
-
-const DEFAULT_RATE_PER_MIN = 12
-
-function speedToIntervalMs(speed: number, snailMs: number, bigDataMs: number): number {
-  const t = speed / 100
-  return Math.round(Math.exp(Math.log(snailMs) + (Math.log(bigDataMs) - Math.log(snailMs)) * t))
-}
-
-function intervalMsToSpeed(intervalMs: number, snailMs: number, bigDataMs: number): number {
-  const t = (Math.log(intervalMs) - Math.log(snailMs)) / (Math.log(bigDataMs) - Math.log(snailMs))
-  return Math.min(100, Math.max(0, t * 100))
-}
-
-function rateToSpeed(ratePerMin: number, snailMs: number, bigDataMs: number): number {
-  return intervalMsToSpeed(60000 / ratePerMin, snailMs, bigDataMs)
-}
 
 export function ShiftBriefing() {
   const { state, dispatch } = useGame()
   const config = state.shiftConfig
+  // Defaults to whatever rate was last set (12/min on day 1, or wherever the
+  // player left it via the pause menu) rather than resetting every shift.
   const [speed, setSpeed] = useState(() =>
-    config ? Math.round(rateToSpeed(DEFAULT_RATE_PER_MIN, config.queuePacing.snailMs, config.queuePacing.bigDataMs)) : 50,
+    config ? Math.round(intervalMsToSpeed(state.orderIntervalMs, config.queuePacing.snailMs, config.queuePacing.bigDataMs)) : 50,
   )
 
   const orderIntervalMs = config

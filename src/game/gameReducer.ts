@@ -50,6 +50,7 @@ export type GameAction =
   | { type: 'DISMISS_CHAT'; id: string }
   | { type: 'PAUSE_SHIFT' }
   | { type: 'RESUME_SHIFT' }
+  | { type: 'SET_ORDER_INTERVAL'; orderIntervalMs: number }
   | { type: 'RESOLVE_AUTO_DECISION' }
   | { type: 'SET_AUTO_PILOT_THRESHOLDS'; allowMax: number; preventMin: number }
   | { type: 'PURCHASE_UPGRADE'; upgrade: keyof UpgradeState; cost: number }
@@ -103,9 +104,16 @@ function nextChatId(): string {
   return `chat-${chatIdCounter}`
 }
 
-const COLLEAGUE_PING_COUNT = 4
-function buildColleaguePingSchedule(durationSeconds: number): number[] {
-  return Array.from({ length: COLLEAGUE_PING_COUNT }, () =>
+const BASE_COLLEAGUE_PING_COUNT = 4
+const COLLEAGUE_PING_COUNT_PER_DAY = 2
+const MAX_COLLEAGUE_PING_COUNT = 14
+
+function colleaguePingCountForDay(day: number): number {
+  return Math.min(MAX_COLLEAGUE_PING_COUNT, BASE_COLLEAGUE_PING_COUNT + (day - 1) * COLLEAGUE_PING_COUNT_PER_DAY)
+}
+
+function buildColleaguePingSchedule(durationSeconds: number, day: number): number[] {
+  return Array.from({ length: colleaguePingCountForDay(day) }, () =>
     Math.round(durationSeconds * (0.05 + Math.random() * 0.9)),
   ).sort((a, b) => a - b)
 }
@@ -137,7 +145,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         activeTransaction: first,
         pendingAutoDecision: first ? autoPilotStamp(state, first) : null,
         heroSchedule: action.heroSchedule,
-        colleaguePingSchedule: buildColleaguePingSchedule(state.shiftConfig?.durationSeconds ?? 180),
+        colleaguePingSchedule: buildColleaguePingSchedule(state.shiftConfig?.durationSeconds ?? 180, state.dayNumber),
         msSinceLastSpawn: 0,
         rulesUnlockedCount: initiallyUnlocked,
         rulesRemovedCount: initiallyRemoved,
@@ -359,6 +367,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESUME_SHIFT':
       return { ...state, isPaused: false }
 
+    case 'SET_ORDER_INTERVAL':
+      return { ...state, orderIntervalMs: action.orderIntervalMs }
+
     case 'RESOLVE_AUTO_DECISION': {
       if (!state.activeTransaction || !state.pendingAutoDecision) return state
       const tx = state.activeTransaction
@@ -419,12 +430,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.unlockedUpgrades[action.upgrade] || state.bankedCurrency < action.cost) return state
       if (
         action.upgrade === 'graphNetwork' &&
-        !(state.unlockedUpgrades.attributeHighlighting && state.unlockedUpgrades.shortcutHints)
+        !(state.dayNumber >= 2 && state.unlockedUpgrades.attributeHighlighting && state.unlockedUpgrades.shortcutHints)
       ) {
         return state
       }
-      if (action.upgrade === 'mlSystem' && !state.unlockedUpgrades.graphNetwork) return state
-      if (action.upgrade === 'autoPilot' && !state.unlockedUpgrades.mlSystem) return state
+      if (action.upgrade === 'mlSystem' && !(state.dayNumber >= 2 && state.unlockedUpgrades.graphNetwork)) return state
+      if (action.upgrade === 'autoPilot' && !(state.dayNumber >= 3 && state.unlockedUpgrades.mlSystem)) return state
       return {
         ...state,
         bankedCurrency: state.bankedCurrency - action.cost,
@@ -441,6 +452,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         dayNumber: state.dayNumber + 1,
         bankedCurrency: state.bankedCurrency,
         unlockedUpgrades: state.unlockedUpgrades,
+        orderIntervalMs: state.orderIntervalMs,
+        autoPilotThresholds: state.autoPilotThresholds,
       }
 
     default:

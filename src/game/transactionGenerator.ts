@@ -92,6 +92,48 @@ function buildCleanProfile(): Transaction {
   }
 }
 
+const CLEAN_NOTES = [
+  'Third order this year, always the same shipping address.',
+  'Left a note asking to leave the package "with the neighbor who has the loud dog."',
+  'Nothing unusual — pays on time, orders rarely, sleeps soundly.',
+  'Customer service notes: "Extremely polite. Asked about our return policy twice, unprompted."',
+  'Account has a saved gift message template. Uses it every time.',
+]
+
+const STOLEN_CARD_NOTES = [
+  (issuer: string) => `Issuer: ${issuer}. Card reported used across mismatched geos.`,
+  (issuer: string) => `${issuer} flagged this BIN for a cluster of declines overnight.`,
+  (issuer: string) => `Cardholder on file with ${issuer} called in — this isn't them.`,
+  (issuer: string) => `${issuer} fraud desk already has three other orders on this card tonight.`,
+]
+
+const FRIENDLY_FRAUD_NOTES = [
+  'Buyer history shows repeat "item not received" disputes.',
+  'Filed a chargeback on an identical order from a different retailer last month.',
+  'Tracking shows signature on delivery — the last dispute claimed the same thing.',
+  'Customer emailed asking "will this show up on my statement?" before checkout.',
+]
+
+const VIP_BAIT_NOTES = [
+  'Travelling customer — billing/IP mismatch from a trip, not fraud.',
+  'Loyalty tier: Platinum. Currently on a work trip, per their calendar invite to support.',
+  'Billing/IP mismatch matches their usual conference travel pattern exactly.',
+  'Called ahead to warn they\'d be ordering "from somewhere weird" this week.',
+]
+
+const ACCOUNT_TAKEOVER_NOTES = [
+  'Account dormant for months, just placed several orders in the last hour from a device never seen on it before, shipping to a brand-new address.',
+  'Password reset requested 20 minutes before this order. No confirmation email opened.',
+  'Login came from a country this account has never once touched in three years.',
+  'Three orders in an hour, all shipping to addresses that don\'t match anything on file.',
+]
+
+const DEVICE_RING_NOTES = [
+  'Every individual signal on this order checks out. The only link to fraud is in the Ravelin Graph Network.',
+  'Card, device, and account all read clean in isolation. The graph tells a different story.',
+  'Nothing here would raise an eyebrow on its own — it only breaks down a few hops out.',
+]
+
 /** Mutates a clean profile with the discrepancies that define a given fraud archetype. */
 function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction {
   const mutated = structuredClone(tx)
@@ -100,6 +142,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
   switch (archetype) {
     case 'clean':
       mutated.isFraud = false
+      if (Math.random() < 0.3) mutated.narrativeNote = pick(CLEAN_NOTES)
       break
 
     case 'stolen_card': {
@@ -116,7 +159,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.telemetry.ordersLast24hFromEmail = randomInt(2, 5)
       mutated.telemetry.emailDomainType = 'disposable'
       mutated.email = `${mutated.email.split('@')[0]}@${pick(DISPOSABLE_EMAIL_DOMAINS)}`
-      mutated.narrativeNote = `Issuer: ${pick(BANK_ISSUERS)}. Card reported used across mismatched geos.`
+      mutated.narrativeNote = pick(STOLEN_CARD_NOTES)(pick(BANK_ISSUERS))
       break
     }
 
@@ -128,7 +171,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.card.avsMatch = 'full'
       mutated.telemetry.accountAgeDays = randomInt(100, 900)
       mutated.telemetry.priorChargebacksOnFile = randomInt(1, 3)
-      mutated.narrativeNote = 'Buyer history shows repeat "item not received" disputes.'
+      mutated.narrativeNote = pick(FRIENDLY_FRAUD_NOTES)
       break
     }
 
@@ -141,7 +184,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       mutated.telemetry.priorChargebacksOnFile = 0
       mutated.telemetry.isNewDeviceForAccount = false
       mutated.flavorFlags = ['frequent_flyer']
-      mutated.narrativeNote = 'Travelling customer — billing/IP mismatch from a trip, not fraud.'
+      mutated.narrativeNote = pick(VIP_BAIT_NOTES)
       break
     }
 
@@ -161,8 +204,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       )
       mutated.telemetry.shippingAddressType = pick(['freight_forwarder', 'residential'])
       mutated.flavorFlags = ['frequent_flyer']
-      mutated.narrativeNote =
-        'Account dormant for months, just placed several orders in the last hour from a device never seen on it before, shipping to a brand-new address.'
+      mutated.narrativeNote = pick(ACCOUNT_TAKEOVER_NOTES)
       break
     }
 
@@ -173,8 +215,7 @@ function applyArchetype(tx: Transaction, archetype: FraudArchetype): Transaction
       // couple of hops away. The point: some rings can only be caught by
       // looking at the network, not any one order's attributes.
       mutated.isFraud = true
-      mutated.narrativeNote =
-        'Every individual signal on this order checks out. The only link to fraud is in the Ravelin Graph Network.'
+      mutated.narrativeNote = pick(DEVICE_RING_NOTES)
       break
     }
 

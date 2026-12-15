@@ -65,6 +65,11 @@ export function EndOfShiftModal() {
   }
 
   const uiUpgradesOwned = state.unlockedUpgrades.attributeHighlighting && state.unlockedUpgrades.shortcutHints
+  const graphTierUnlockedForDay = state.dayNumber >= 2
+  const autoPilotUnlockedForDay = state.dayNumber >= 3
+  const graphLocked = !graphTierUnlockedForDay || !uiUpgradesOwned
+  const mlSystemLocked = !graphTierUnlockedForDay || !state.unlockedUpgrades.graphNetwork
+  const autoPilotLocked = !autoPilotUnlockedForDay || !state.unlockedUpgrades.mlSystem
 
   if (failed) {
     return (
@@ -149,9 +154,13 @@ export function EndOfShiftModal() {
                 description="Reveals hidden links between orders — shared devices, cards, addresses."
                 cost={UPGRADE_COSTS.graphNetwork}
                 owned={state.unlockedUpgrades.graphNetwork}
-                affordable={uiUpgradesOwned && state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
-                locked={!uiUpgradesOwned}
-                lockedReason="Requires Attribute Risk Highlighting + Stamp Shortcut Hints"
+                affordable={!graphLocked && state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
+                locked={graphLocked}
+                lockedReason={
+                  !graphTierUnlockedForDay
+                    ? 'Available from Day 2'
+                    : 'Requires Attribute Risk Highlighting + Stamp Shortcut Hints'
+                }
                 onBuy={() => buyUpgrade('graphNetwork')}
               />
               <UpgradeOption
@@ -159,9 +168,9 @@ export function EndOfShiftModal() {
                 description="Synthesizes every signal — card, telemetry, graph — into one 0-100 score with plain-English reasons."
                 cost={UPGRADE_COSTS.mlSystem}
                 owned={state.unlockedUpgrades.mlSystem}
-                affordable={state.unlockedUpgrades.graphNetwork && state.bankedCurrency >= UPGRADE_COSTS.mlSystem}
-                locked={!state.unlockedUpgrades.graphNetwork}
-                lockedReason="Requires Ravelin Graph Network"
+                affordable={!mlSystemLocked && state.bankedCurrency >= UPGRADE_COSTS.mlSystem}
+                locked={mlSystemLocked}
+                lockedReason={!graphTierUnlockedForDay ? 'Available from Day 2' : 'Requires Ravelin Graph Network'}
                 onBuy={() => buyUpgrade('mlSystem')}
               />
               <UpgradeOption
@@ -169,9 +178,9 @@ export function EndOfShiftModal() {
                 description="Auto-resolves orders with the most confident ML scores, stamping them before they ever hit your desk."
                 cost={UPGRADE_COSTS.autoPilot}
                 owned={state.unlockedUpgrades.autoPilot}
-                affordable={state.unlockedUpgrades.mlSystem && state.bankedCurrency >= UPGRADE_COSTS.autoPilot}
-                locked={!state.unlockedUpgrades.mlSystem}
-                lockedReason="Requires Ravelin ML Risk System"
+                affordable={!autoPilotLocked && state.bankedCurrency >= UPGRADE_COSTS.autoPilot}
+                locked={autoPilotLocked}
+                lockedReason={!autoPilotUnlockedForDay ? 'Available from Day 3' : 'Requires Ravelin ML Risk System'}
                 onBuy={() => buyUpgrade('autoPilot')}
               />
             </div>

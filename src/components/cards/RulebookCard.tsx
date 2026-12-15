@@ -7,17 +7,6 @@ interface RulebookCardProps {
   elapsedSeconds: number
 }
 
-/**
- * A plain numeric label for the rule, derived from its own id rather than its
- * position in the currently-visible list. Rules unlock out of array order
- * (e.g. r7 at 45s, r6 at 90s) — numbering by render position would make the
- * NEW badge appear to jump onto the wrong rule as the visible set changes.
- */
-function ruleLabel(id: string): string {
-  const match = /^r(\d+)$/.exec(id)
-  return match ? match[1] : '•'
-}
-
 export function RulebookCard({ rules, elapsedSeconds }: RulebookCardProps) {
   const visibleRules = rules.filter(
     (rule) =>
@@ -29,13 +18,13 @@ export function RulebookCard({ rules, elapsedSeconds }: RulebookCardProps) {
     <div className="space-y-2 text-sm">
       <div className="font-pixel text-lg">STATIC RULEBOOK v1.0</div>
       <ul className="space-y-1.5">
-        {visibleRules.map((rule) => {
+        {visibleRules.map((rule, index) => {
           const isNew =
             (rule.availableFromSeconds ?? 0) > 0 &&
             elapsedSeconds - (rule.availableFromSeconds ?? 0) < NEW_BADGE_WINDOW_SECONDS
           return (
             <li key={rule.id} className="flex gap-1.5 leading-snug">
-              <span className="shrink-0 opacity-60">{ruleLabel(rule.id)}.</span>
+              <span className="shrink-0 opacity-60">{index + 1}.</span>
               <span>
                 {rule.text}
                 {isNew && (

@@ -218,7 +218,7 @@ export function ShiftScreen() {
           )}
 
           {!activeTransaction && (
-            <div className="absolute inset-0 flex items-center justify-center font-pixel text-3xl text-amber/60">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-pixel text-3xl text-amber/60">
               WAITING FOR NEXT ORDER…
             </div>
           )}
