@@ -88,7 +88,7 @@ export function EndOfShiftModal() {
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-desk-bg/95 px-6">
-      <div className="w-full max-w-lg rounded-sm border-2 border-amber-dim bg-desk-bg-light p-8 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-sm border-2 border-amber-dim bg-desk-bg-light p-8 shadow-2xl">
         <h2 className="font-pixel mb-1 text-3xl text-amber">DAY {state.dayNumber} COMPLETE</h2>
         <p className="font-mono-term mb-6 text-sm text-paper/60">
           {passed ? 'The Head of Risk nods. Not bad.' : 'The Head of Risk is not happy.'}
@@ -122,57 +122,59 @@ export function EndOfShiftModal() {
         </button>
 
         {showUpgrades && (
-          <div className="mt-3 space-y-2 rounded-sm border border-terminal-green/30 bg-black/20 p-3">
+          <div className="mt-3 rounded-sm border border-terminal-green/30 bg-black/20 p-3">
             <div className="font-mono-term mb-1 flex items-center justify-between text-xs text-paper/60">
               <span>Budget</span>
               <span className="font-pixel text-base text-amber">${state.bankedCurrency.toFixed(0)}</span>
             </div>
-            <UpgradeOption
-              name="Attribute Risk Highlighting"
-              description="Flags suspicious Card/Telemetry values in red automatically."
-              cost={UPGRADE_COSTS.attributeHighlighting}
-              owned={state.unlockedUpgrades.attributeHighlighting}
-              affordable={state.bankedCurrency >= UPGRADE_COSTS.attributeHighlighting}
-              onBuy={() => buyUpgrade('attributeHighlighting')}
-            />
-            <UpgradeOption
-              name="Stamp Shortcut Hints"
-              description="Enable the A / P keyboard shortcuts on the stamps."
-              cost={UPGRADE_COSTS.shortcutHints}
-              owned={state.unlockedUpgrades.shortcutHints}
-              affordable={state.bankedCurrency >= UPGRADE_COSTS.shortcutHints}
-              onBuy={() => buyUpgrade('shortcutHints')}
-            />
-            <UpgradeOption
-              name="Ravelin Graph Network"
-              description="Reveals hidden links between orders — shared devices, cards, addresses."
-              cost={UPGRADE_COSTS.graphNetwork}
-              owned={state.unlockedUpgrades.graphNetwork}
-              affordable={uiUpgradesOwned && state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
-              locked={!uiUpgradesOwned}
-              lockedReason="Requires Attribute Risk Highlighting + Stamp Shortcut Hints"
-              onBuy={() => buyUpgrade('graphNetwork')}
-            />
-            <UpgradeOption
-              name="Ravelin ML Risk System"
-              description="Synthesizes every signal — card, telemetry, graph — into one 0-100 score with plain-English reasons."
-              cost={UPGRADE_COSTS.mlSystem}
-              owned={state.unlockedUpgrades.mlSystem}
-              affordable={state.unlockedUpgrades.graphNetwork && state.bankedCurrency >= UPGRADE_COSTS.mlSystem}
-              locked={!state.unlockedUpgrades.graphNetwork}
-              lockedReason="Requires Ravelin Graph Network"
-              onBuy={() => buyUpgrade('mlSystem')}
-            />
-            <UpgradeOption
-              name="Ravelin Auto Approve/Reject"
-              description="Lets the ML score auto-resolve the obvious cases, so you only review the ambiguous middle."
-              cost={UPGRADE_COSTS.autoPilot}
-              owned={state.unlockedUpgrades.autoPilot}
-              affordable={false}
-              locked
-              lockedReason="Coming soon"
-              onBuy={() => buyUpgrade('autoPilot')}
-            />
+            <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              <UpgradeOption
+                name="Attribute Risk Highlighting"
+                description="Flags suspicious Card/Telemetry values in red automatically."
+                cost={UPGRADE_COSTS.attributeHighlighting}
+                owned={state.unlockedUpgrades.attributeHighlighting}
+                affordable={state.bankedCurrency >= UPGRADE_COSTS.attributeHighlighting}
+                onBuy={() => buyUpgrade('attributeHighlighting')}
+              />
+              <UpgradeOption
+                name="Stamp Shortcut Hints"
+                description="Enable the A / P keyboard shortcuts on the stamps."
+                cost={UPGRADE_COSTS.shortcutHints}
+                owned={state.unlockedUpgrades.shortcutHints}
+                affordable={state.bankedCurrency >= UPGRADE_COSTS.shortcutHints}
+                onBuy={() => buyUpgrade('shortcutHints')}
+              />
+              <UpgradeOption
+                name="Ravelin Graph Network"
+                description="Reveals hidden links between orders — shared devices, cards, addresses."
+                cost={UPGRADE_COSTS.graphNetwork}
+                owned={state.unlockedUpgrades.graphNetwork}
+                affordable={uiUpgradesOwned && state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
+                locked={!uiUpgradesOwned}
+                lockedReason="Requires Attribute Risk Highlighting + Stamp Shortcut Hints"
+                onBuy={() => buyUpgrade('graphNetwork')}
+              />
+              <UpgradeOption
+                name="Ravelin ML Risk System"
+                description="Synthesizes every signal — card, telemetry, graph — into one 0-100 score with plain-English reasons."
+                cost={UPGRADE_COSTS.mlSystem}
+                owned={state.unlockedUpgrades.mlSystem}
+                affordable={state.unlockedUpgrades.graphNetwork && state.bankedCurrency >= UPGRADE_COSTS.mlSystem}
+                locked={!state.unlockedUpgrades.graphNetwork}
+                lockedReason="Requires Ravelin Graph Network"
+                onBuy={() => buyUpgrade('mlSystem')}
+              />
+              <UpgradeOption
+                name="Ravelin Auto Approve/Reject"
+                description="Lets the ML score auto-resolve the obvious cases, so you only review the ambiguous middle."
+                cost={UPGRADE_COSTS.autoPilot}
+                owned={state.unlockedUpgrades.autoPilot}
+                affordable={false}
+                locked
+                lockedReason="Coming soon"
+                onBuy={() => buyUpgrade('autoPilot')}
+              />
+            </div>
           </div>
         )}
 

@@ -29,6 +29,10 @@ const DEFAULT_CARD_POSITIONS: Record<string, Position> = {
   rulebook: { x: 700, y: 20 },
 }
 
+const DEFAULT_SIDEBAR_WIDTH = 320
+const MIN_SIDEBAR_WIDTH = 220
+const MAX_SIDEBAR_WIDTH = 560
+
 export function ShiftScreen() {
   const { state, dispatch } = useGame()
   const { activeTransaction, shiftConfig, lastStamp, citations, selectedCitationId } = state
@@ -39,6 +43,27 @@ export function ShiftScreen() {
   const [cardPositions, setCardPositions] = useState<Record<string, Position>>(DEFAULT_CARD_POSITIONS)
   const updateCardPosition = (id: string, position: Position) =>
     setCardPositions((prev) => ({ ...prev, [id]: position }))
+
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH)
+  const sidebarContainerRef = useRef<HTMLDivElement>(null)
+  const isResizingSidebar = useRef(false)
+
+  const onSidebarResizeDown = (e: React.PointerEvent) => {
+    isResizingSidebar.current = true
+    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+  }
+  const onSidebarResizeMove = (e: React.PointerEvent) => {
+    if (!isResizingSidebar.current || !sidebarContainerRef.current) return
+    const rect = sidebarContainerRef.current.getBoundingClientRect()
+    const width = Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, e.clientX - rect.left))
+    setSidebarWidth(width)
+  }
+  const onSidebarResizeUp = (e: React.PointerEvent) => {
+    isResizingSidebar.current = false
+    if ((e.target as HTMLElement).hasPointerCapture?.(e.pointerId)) {
+      ;(e.target as HTMLElement).releasePointerCapture(e.pointerId)
+    }
+  }
 
   useEffect(() => {
     if (activeTransaction && activeTransaction.id !== lastTxId.current) {
@@ -96,11 +121,18 @@ export function ShiftScreen() {
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">
       <TopBar />
-      <div className="flex min-h-0 flex-1">
-        <div className="w-[28%] min-w-[260px]">
+      <div ref={sidebarContainerRef} className="flex min-h-0 flex-1">
+        <div style={{ width: sidebarWidth }} className="shrink-0">
           <LeftPanel />
         </div>
-        <div className="relative w-[72%]">
+        <div
+          onPointerDown={onSidebarResizeDown}
+          onPointerMove={onSidebarResizeMove}
+          onPointerUp={onSidebarResizeUp}
+          className="w-1.5 shrink-0 cursor-col-resize bg-amber-dim/30 transition hover:bg-amber/60 active:bg-amber"
+          title="Drag to resize"
+        />
+        <div className="relative min-w-0 flex-1">
           <Desk>
             {(bringToFront, zIndexOf) => (
               <>
