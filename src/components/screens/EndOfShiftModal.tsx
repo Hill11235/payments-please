@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { PERFECT_DAY_LINES, SHIFT_FAILED_LINES, SHIFT_PASSED_LINES, pickRandom } from '../../data/chatLines'
 import { buildShiftConfigForDay } from '../../game/shiftConfigs/shift1.config'
 import { chargebackRatePct, conversionRatePct } from '../../game/scoring'
 import { useGame } from '../../game/gameContext'
@@ -59,6 +60,12 @@ export function EndOfShiftModal() {
     ? cbRate <= shiftConfig.scoringTargets.maxChargebackRatePct &&
       totals.falsePositives <= shiftConfig.scoringTargets.maxFalsePositives
     : false
+  const isPerfect = !failed && unreviewedCount === 0 && totals.falsePositives === 0 && conversion >= 100
+  const summaryLine = useMemo(
+    () => (isPerfect ? pickRandom(PERFECT_DAY_LINES) : passed ? pickRandom(SHIFT_PASSED_LINES) : pickRandom(SHIFT_FAILED_LINES)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isPerfect, passed],
+  )
 
   const buyUpgrade = (upgrade: keyof UpgradeState) => {
     dispatch({ type: 'PURCHASE_UPGRADE', upgrade, cost: UPGRADE_COSTS[upgrade] })
@@ -95,8 +102,8 @@ export function EndOfShiftModal() {
     <div className="flex h-screen w-screen items-center justify-center bg-desk-bg/95 px-6">
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-sm border-2 border-amber-dim bg-desk-bg-light p-8 shadow-2xl">
         <h2 className="font-pixel mb-1 text-3xl text-amber">DAY {state.dayNumber} COMPLETE</h2>
-        <p className="font-mono-term mb-6 text-sm text-paper/60">
-          {passed ? 'The Head of Risk nods. Not bad.' : 'The Head of Risk is not happy.'}
+        <p className={`font-mono-term mb-6 text-sm ${isPerfect ? 'text-terminal-green' : 'text-paper/60'}`}>
+          {summaryLine}
         </p>
         <div className="font-mono-term grid grid-cols-2 gap-y-2 text-sm">
           <span className="opacity-60">Orders processed</span>

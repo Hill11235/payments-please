@@ -146,6 +146,33 @@ export const OVERFRIENDLY_COLLEAGUE_LINES = [
   "someone asked if I was okay and I said 'define okay' and walked into the supply closet. still in here.",
 ]
 
+export const PERFECT_DAY_LINES = [
+  'The Head of Risk actually smiled. Witnesses are being questioned.',
+  "Zero chargebacks, zero false positives, nothing left unreviewed. Frame this shift.",
+  "The VP of Growth and the Head of Risk agree on something for once: this was flawless.",
+  "Compliance has nothing to say. That has never happened before.",
+  "Someone's already using your shift as the new training example.",
+  "Not a single bad call. Not one. The spreadsheet has nothing to complain about today.",
+]
+
+export const SHIFT_PASSED_LINES = [
+  'The Head of Risk nods. Not bad.',
+  "Numbers are solid. The Head of Risk even said 'acceptable', which is basically a parade.",
+  "Nothing caught fire today. That counts as a win around here.",
+  "The VP of Growth didn't complain, which is the closest thing to praise you'll get.",
+  "Compliance glanced at the report and moved on without comment. Take the win.",
+  "Not perfect, but nobody's filing an incident report either. Good shift.",
+]
+
+export const SHIFT_FAILED_LINES = [
+  'The Head of Risk is not happy.',
+  "That report is going straight into the 'concerning' folder.",
+  "The VP of Growth and the Head of Risk are both unhappy, somehow, at the same time.",
+  "Compliance has questions. Several. In writing. With your name on them.",
+  "Someone's going to forward this report to someone else, and that someone will forward it again.",
+  "The spreadsheet of 'Questionable Decisions' has a new entry, and it's today's whole shift.",
+]
+
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
 }
