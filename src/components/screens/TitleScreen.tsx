@@ -33,7 +33,7 @@ export function TitleScreen() {
           alt="Payments, Please"
           className={`mx-auto h-64 w-auto transition-transform ${slammed ? 'scale-105' : ''}`}
         />
-        <p className="mt-2 font-mono-term text-sm text-paper/60">
+        <p className="mt-2 font-mono-term text-base text-paper/60">
           Shop Authstozka — Glory to Conversion
         </p>
       </div>
@@ -41,9 +41,9 @@ export function TitleScreen() {
         onClick={handleStart}
         className="font-pixel rounded-sm border-2 border-amber bg-amber/10 px-8 py-3 text-2xl tracking-widest text-amber shadow-lg transition hover:bg-amber/20 active:translate-y-0.5"
       >
-        CLOCK IN
+        <span className="underline">C</span>LOCK IN
       </button>
-      <p className="font-mono-term max-w-md text-center text-xs text-paper/40">
+      <p className="font-mono-term max-w-md text-center text-sm text-paper/40">
         Inspect each order. ALLOW the good ones, PREVENT the bad ones. The Head of Risk and the VP
         of Growth are both watching.
       </p>

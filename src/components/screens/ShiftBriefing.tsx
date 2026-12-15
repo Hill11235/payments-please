@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HERO_TRANSACTIONS } from '../../data/heroTransactions'
 import { useGame } from '../../game/gameContext'
 import { buildHeroSchedule } from '../../game/transactionGenerator'
@@ -14,18 +14,31 @@ export function ShiftBriefing() {
   const { state, dispatch } = useGame()
   const config = state.shiftConfig
   const [speed, setSpeed] = useState(DEFAULT_SPEED)
-  if (!config) return null
 
-  const orderIntervalMs = speedToIntervalMs(speed, config.queuePacing.snailMs, config.queuePacing.bigDataMs)
-  const ordersPerMinute = Math.round(60000 / orderIntervalMs)
+  const orderIntervalMs = config
+    ? speedToIntervalMs(speed, config.queuePacing.snailMs, config.queuePacing.bigDataMs)
+    : 0
+  const ordersPerMinute = orderIntervalMs ? Math.round(60000 / orderIntervalMs) : 0
 
   const handleStart = () => {
+    if (!config) return
     const heroes = config.scriptedTransactionIds
       .map((id) => HERO_TRANSACTIONS[id])
       .filter(Boolean)
     const heroSchedule = buildHeroSchedule(config.durationSeconds, heroes)
     dispatch({ type: 'START_SHIFT', heroSchedule, orderIntervalMs })
   }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'b') handleStart()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, orderIntervalMs])
+
+  if (!config) return null
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-desk-bg px-6">
@@ -67,7 +80,7 @@ export function ShiftBriefing() {
           onClick={handleStart}
           className="font-pixel w-full rounded-sm border-2 border-amber bg-amber/10 py-3 text-xl tracking-widest text-amber transition hover:bg-amber/20 active:translate-y-0.5"
         >
-          BEGIN SHIFT
+          <span className="underline">B</span>EGIN SHIFT
         </button>
       </div>
     </div>

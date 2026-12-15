@@ -14,6 +14,7 @@ export function TopBar() {
   const { state, dispatch } = useGame()
   const { totals, secondsRemaining, shiftConfig } = state
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const netRevenue = totals.revenue - totals.revenueLost
   const cbRate = chargebackRatePct(totals.chargebacks, totals.ordersProcessed)
   const cbOverLimit = shiftConfig ? cbRate > shiftConfig.scoringTargets.maxChargebackRatePct : false
   const fpOverLimit = shiftConfig ? totals.falsePositives > shiftConfig.scoringTargets.maxFalsePositives : false
@@ -49,7 +50,9 @@ export function TopBar() {
               END DAY
             </button>
           </div>
-          <div className="text-terminal-green">REVENUE ${totals.revenue.toFixed(0)}</div>
+          <div className={netRevenue < 0 ? 'text-alarm-red' : 'text-terminal-green'}>
+            REVENUE ${netRevenue.toFixed(0)}
+          </div>
           <div className={cbOverLimit ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
             CHARGEBACKS {cbRate.toFixed(1)}%
           </div>

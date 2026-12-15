@@ -139,7 +139,7 @@ export function ShiftScreen() {
                         onPositionChange={(p) => updateCardPosition('graph', p)}
                         zIndex={zIndexOf('graph')}
                         onFocus={() => bringToFront('graph')}
-                        width={360}
+                        width={460}
                         dropIn
                       >
                         <GraphNetworkCard network={activeTransaction.ravelin.graphNetwork} />

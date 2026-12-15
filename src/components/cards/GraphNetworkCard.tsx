@@ -24,7 +24,7 @@ export function GraphNetworkCard({ network }: GraphNetworkCardProps) {
 
   return (
     <div className="font-mono-term text-xs leading-relaxed">
-      <svg viewBox="0 0 100 100" className="h-48 w-full">
+      <svg viewBox="0 0 100 100" className="h-64 w-full">
         {network.edges.map((edge) => {
           const source = nodeById.get(edge.source)
           const target = nodeById.get(edge.target)

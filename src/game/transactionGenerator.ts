@@ -220,13 +220,14 @@ function relationForType(type: GraphNodeType): GraphEdge['relation'] {
  * confirmed-fraud node — everything else gets a few benign decoy
  * connections so the panel isn't a dead giveaway on its own.
  */
-const DECOY_ROWS = [12, 88, 28, 72, 50]
+// Kept well clear of the main path's y=50 row so decoys never crowd it.
+const DECOY_ROWS = [6, 94, 22, 78, 38, 62]
 
 function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNetwork {
   const nodes: GraphNode[] = []
   const edges: GraphEdge[] = []
   const orderNodeId = `${orderId}-self`
-  nodes.push({ id: orderNodeId, type: 'order', label: orderId, isFraudConfirmed: false, isCurrentOrder: true, x: 6, y: 50 })
+  nodes.push({ id: orderNodeId, type: 'order', label: orderId, isFraudConfirmed: false, isCurrentOrder: true, x: 4, y: 50 })
 
   const connectsToFraud = archetype === 'device_ring'
   const hopCount = connectsToFraud ? randomInt(3, 5) : 0
@@ -235,7 +236,7 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
   for (let i = 0; i < hopCount - 1; i++) {
     const type = pick(GRAPH_NODE_TYPES)
     const id = `${orderId}-mid-${i}`
-    const x = 6 + ((i + 1) / hopCount) * 82
+    const x = 4 + ((i + 1) / hopCount) * 92
     nodes.push({ id, type, label: graphNodeLabel(type), isFraudConfirmed: false, x, y: 50 })
     edges.push({ source: prevId, target: id, relation: relationForType(type) })
     prevId = id
@@ -248,7 +249,7 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
       type: 'order',
       label: 'Confirmed Fraud Order',
       isFraudConfirmed: true,
-      x: 94,
+      x: 96,
       y: 50,
     })
     edges.push({ source: prevId, target: fraudId, relation: relationForType(pick(GRAPH_NODE_TYPES)) })
@@ -256,7 +257,9 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
 
   // Benign decoy nodes — some branching straight off the order, some chained
   // off each other — so the panel always has a real graph to trace rather
-  // than one obvious line to the fraud node.
+  // than one obvious line to the fraud node. Each one gets its own row and a
+  // deterministic (not just random) horizontal offset so they stay spread
+  // out instead of clumping near whatever they're attached to.
   const decoyCount = connectsToFraud ? randomInt(3, 5) : randomInt(4, 6)
   for (let i = 0; i < decoyCount; i++) {
     const type = pick(GRAPH_NODE_TYPES)
@@ -264,12 +267,14 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
     const attachable = nodes.filter((n) => !n.isFraudConfirmed)
     const attachTo = pick(attachable)
     const row = DECOY_ROWS[i % DECOY_ROWS.length]
+    const spread = 16 + i * 6
+    const offset = i % 2 === 0 ? spread : -spread
     nodes.push({
       id,
       type,
       label: graphNodeLabel(type),
       isFraudConfirmed: false,
-      x: Math.min(94, Math.max(6, attachTo.x + randomInt(-14, 14))),
+      x: Math.min(96, Math.max(4, attachTo.x + offset + randomInt(-4, 4))),
       y: row,
     })
     edges.push({ source: attachTo.id, target: id, relation: relationForType(type) })
