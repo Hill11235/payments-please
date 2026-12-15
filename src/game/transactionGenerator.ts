@@ -7,6 +7,7 @@ import {
   FIRST_NAMES,
   LAST_NAMES,
 } from '../data/namePools'
+import { computeMlRisk } from './mlRisk'
 import type {
   CardDetails,
   CartItem,
@@ -286,6 +287,9 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
 function finalize(tx: Transaction, archetype: FraudArchetype): Transaction {
   const withArchetype = applyArchetype(tx, archetype)
   withArchetype.ravelin.graphNetwork = buildGraphNetwork(withArchetype.id, archetype)
+  const { score, reasons } = computeMlRisk(withArchetype)
+  withArchetype.ravelin.mlRiskScore = score
+  withArchetype.ravelin.mlRiskReasons = reasons
   return withArchetype
 }
 

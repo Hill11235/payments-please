@@ -41,7 +41,7 @@ export interface RavelinSignals {
   // Progressively "unlocked" via the upgrade shop — undefined until that upgrade is purchased
   graphNetwork?: GraphNetwork
   mlRiskScore?: number // 0-100, ML system upgrade
-  recommended3DS?: boolean // ML system upgrade
+  mlRiskReasons?: string[] // plain-English reason codes behind the score, ML system upgrade
 }
 
 export interface CartItem {
@@ -73,9 +73,9 @@ export interface Transaction {
 
 /**
  * Player-facing decision labels (parody-branded, not Ravelin's own terms):
- * ALLOW = let the order through, PREVENT = stop the order, SEND_3DS = step-up auth.
+ * ALLOW = let the order through, PREVENT = stop the order.
  */
-export type PlayerDecision = 'ALLOW' | 'PREVENT' | 'SEND_3DS'
+export type PlayerDecision = 'ALLOW' | 'PREVENT'
 
 export interface DecisionOutcome {
   transactionId: string
@@ -118,7 +118,7 @@ export interface GraphNetwork {
 
 // ----- Shift Config -----
 
-export type StampType = 'ALLOW' | 'PREVENT' | 'SEND_3DS'
+export type StampType = 'ALLOW' | 'PREVENT'
 
 export interface RulebookRule {
   id: string
@@ -133,7 +133,6 @@ export interface RulebookRule {
 export interface ShiftUpgrade {
   graphWidget: boolean
   mlRiskBadge: boolean
-  threeDSStamp: boolean
   autoClearLowRisk: boolean
   bulkBlock: boolean
 }
@@ -239,4 +238,5 @@ export interface UpgradeState {
   shortcutHints: boolean
   graphNetwork: boolean
   mlSystem: boolean
+  autoPilot: boolean // not implemented yet — shown greyed out as a teaser for a future upgrade
 }

@@ -50,7 +50,6 @@ export function buildShiftConfigForDay(day: number): ShiftConfig {
     upgrades: {
       graphWidget: false,
       mlRiskBadge: false,
-      threeDSStamp: false,
       autoClearLowRisk: false,
       bulkBlock: false,
     },

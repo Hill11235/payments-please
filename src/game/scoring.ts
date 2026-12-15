@@ -4,8 +4,6 @@ const CHARGEBACK_FINE = 15 // flat scheme fine on top of lost order value
 
 /**
  * Resolves what happens when the player stamps a transaction with a decision.
- * SEND_3DS is only meaningfully available from Shift 3 onward, but the function
- * stays generic so Shift 1 (ALLOW/PREVENT only) can reuse it unchanged.
  */
 export function resolveDecision(tx: Transaction, decision: PlayerDecision): DecisionOutcome {
   if (decision === 'ALLOW') {
@@ -33,34 +31,7 @@ export function resolveDecision(tx: Transaction, decision: PlayerDecision): Deci
     }
   }
 
-  if (decision === 'PREVENT') {
-    if (tx.isFraud) {
-      return {
-        transactionId: tx.id,
-        decision,
-        correct: true,
-        revenueDelta: 0,
-        chargebackIncurred: false,
-        falsePositive: false,
-        citationIssued: false,
-      }
-    }
-    return {
-      transactionId: tx.id,
-      decision,
-      correct: false,
-      revenueDelta: -tx.orderTotal,
-      chargebackIncurred: false,
-      falsePositive: true,
-      citationIssued: true,
-      citationText: buildFalsePositiveCitation(tx),
-      citationDetail: buildFalsePositiveDetail(tx),
-    }
-  }
-
-  // SEND_3DS: correct play on ambiguous orders — legit buyers authenticate and
-  // the sale completes; fraudsters typically abandon at the challenge, so the
-  // merchant neither banks the sale nor eats a chargeback.
+  // PREVENT
   if (tx.isFraud) {
     return {
       transactionId: tx.id,
@@ -75,11 +46,13 @@ export function resolveDecision(tx: Transaction, decision: PlayerDecision): Deci
   return {
     transactionId: tx.id,
     decision,
-    correct: true,
-    revenueDelta: tx.orderTotal,
+    correct: false,
+    revenueDelta: -tx.orderTotal,
     chargebackIncurred: false,
-    falsePositive: false,
-    citationIssued: false,
+    falsePositive: true,
+    citationIssued: true,
+    citationText: buildFalsePositiveCitation(tx),
+    citationDetail: buildFalsePositiveDetail(tx),
   }
 }
 

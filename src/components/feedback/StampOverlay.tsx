@@ -9,13 +9,11 @@ interface StampOverlayProps {
 const STAMP_COLOR: Record<StampType, string> = {
   ALLOW: 'border-stamp-allow text-stamp-allow',
   PREVENT: 'border-stamp-prevent text-stamp-prevent',
-  SEND_3DS: 'border-stamp-3ds text-stamp-3ds',
 }
 
 const STAMP_TEXT: Record<StampType, string> = {
   ALLOW: 'ALLOWED',
   PREVENT: 'PREVENTED',
-  SEND_3DS: '3DS SENT',
 }
 
 export function StampOverlay({ stamp, onDone }: StampOverlayProps) {

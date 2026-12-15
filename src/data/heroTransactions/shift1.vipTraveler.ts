@@ -1,3 +1,4 @@
+import { computeMlRisk } from '../../game/mlRisk'
 import type { Transaction } from '../../game/types'
 
 export const VIP_TRAVELER: Transaction = {
@@ -59,3 +60,7 @@ export const VIP_TRAVELER: Transaction = {
     'Frequent flyer, ordering from a Marriott business center in Singapore while billing address is Zurich. Shipping to hotel concierge. 14 clean orders on file over 3 years.',
   flavorFlags: ['frequent_flyer', 'repeat_customer'],
 }
+
+const vipTravelerRisk = computeMlRisk(VIP_TRAVELER)
+VIP_TRAVELER.ravelin.mlRiskScore = vipTravelerRisk.score
+VIP_TRAVELER.ravelin.mlRiskReasons = vipTravelerRisk.reasons

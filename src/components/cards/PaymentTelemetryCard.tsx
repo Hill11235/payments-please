@@ -9,21 +9,45 @@ function Row({ label, value, warn }: { label: string; value: string; warn?: bool
   )
 }
 
+function riskBand(score: number): { label: string; color: string } {
+  if (score >= 67) return { label: 'HIGH', color: 'text-alarm-red border-alarm-red/40 bg-alarm-red/10' }
+  if (score >= 34) return { label: 'MEDIUM', color: 'text-amber-dim border-amber-dim/40 bg-amber-dim/10' }
+  return { label: 'LOW', color: 'text-stamp-allow border-stamp-allow/40 bg-stamp-allow/10' }
+}
+
 interface PaymentTelemetryCardProps {
   tx: Transaction
   /** Unlocked via the Shift 1 end-of-day upgrade shop; off by default. */
   highlightRisk?: boolean
+  /** Unlocked via the Ravelin ML Risk System upgrade; off by default. */
+  showMlRisk?: boolean
 }
 
-export function PaymentTelemetryCard({ tx, highlightRisk = false }: PaymentTelemetryCardProps) {
+export function PaymentTelemetryCard({ tx, highlightRisk = false, showMlRisk = false }: PaymentTelemetryCardProps) {
   const { card, telemetry } = tx
   const ipMismatch = telemetry.ipCountry !== telemetry.billingCountry
   const shipMismatch = telemetry.shippingCountry !== telemetry.billingCountry
   const warn = (condition: boolean) => highlightRisk && condition
+  const hasMlRisk = showMlRisk && tx.ravelin.mlRiskScore !== undefined
 
   return (
     <div className="font-mono-term text-xs leading-relaxed">
       <div className="mb-1 font-pixel text-lg text-ink">CARD &amp; TELEMETRY</div>
+      {hasMlRisk && (
+        <div className={`mb-2 rounded-sm border p-1.5 ${riskBand(tx.ravelin.mlRiskScore ?? 0).color}`}>
+          <div className="flex items-center justify-between">
+            <span className="font-pixel text-sm">ML RISK SCORE</span>
+            <span className="font-pixel text-base">
+              {tx.ravelin.mlRiskScore} · {riskBand(tx.ravelin.mlRiskScore ?? 0).label}
+            </span>
+          </div>
+          <ul className="mt-1 list-inside list-disc space-y-0.5 text-[10px] leading-snug opacity-80">
+            {(tx.ravelin.mlRiskReasons ?? []).map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Row label="SCHEME" value={`${card.scheme} ····${card.last4}`} />
       <Row label="BIN" value={`${card.bin} (${card.issuerCountry})`} />
       <Row label="FUNDING" value={card.fundingType.toUpperCase()} warn={warn(card.fundingType === 'prepaid')} />

@@ -10,19 +10,16 @@ interface StampBarProps {
 const STAMP_COLOR_CLASS: Record<StampType, string> = {
   ALLOW: 'border-stamp-allow text-stamp-allow',
   PREVENT: 'border-stamp-prevent text-stamp-prevent',
-  SEND_3DS: 'border-stamp-3ds text-stamp-3ds',
 }
 
 const STAMP_LABELS: Record<StampType, string> = {
   ALLOW: 'ALLOW',
   PREVENT: 'PREVENT',
-  SEND_3DS: 'SEND\n3DS',
 }
 
 const STAMP_ROTATION: Record<StampType, number> = {
   ALLOW: -5,
   PREVENT: 4,
-  SEND_3DS: -3,
 }
 
 // Keyboard shortcuts (see ShiftScreen's KEY_TO_STAMP) — the matching letter in

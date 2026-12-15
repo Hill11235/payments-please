@@ -155,12 +155,23 @@ export function EndOfShiftModal() {
             />
             <UpgradeOption
               name="Ravelin ML Risk System"
-              description="Live 0-100 risk scoring and 3DS step-up routing."
+              description="Synthesizes every signal — card, telemetry, graph — into one 0-100 score with plain-English reasons."
               cost={UPGRADE_COSTS.mlSystem}
               owned={state.unlockedUpgrades.mlSystem}
+              affordable={state.unlockedUpgrades.graphNetwork && state.bankedCurrency >= UPGRADE_COSTS.mlSystem}
+              locked={!state.unlockedUpgrades.graphNetwork}
+              lockedReason="Requires Ravelin Graph Network"
+              onBuy={() => buyUpgrade('mlSystem')}
+            />
+            <UpgradeOption
+              name="Ravelin Auto Approve/Reject"
+              description="Lets the ML score auto-resolve the obvious cases, so you only review the ambiguous middle."
+              cost={UPGRADE_COSTS.autoPilot}
+              owned={state.unlockedUpgrades.autoPilot}
               affordable={false}
               locked
-              onBuy={() => buyUpgrade('mlSystem')}
+              lockedReason="Coming soon"
+              onBuy={() => buyUpgrade('autoPilot')}
             />
           </div>
         )}

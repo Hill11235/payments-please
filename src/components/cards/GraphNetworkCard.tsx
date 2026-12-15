@@ -5,7 +5,7 @@ interface GraphNetworkCardProps {
 }
 
 function nodeColor(isCurrentOrder: boolean | undefined, isFraudConfirmed: boolean): string {
-  if (isCurrentOrder) return 'var(--color-stamp-3ds)'
+  if (isCurrentOrder) return 'var(--color-accent-blue)'
   if (isFraudConfirmed) return 'var(--color-alarm-red)'
   return 'var(--color-paper-dark)'
 }

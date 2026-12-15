@@ -1,3 +1,4 @@
+import { computeMlRisk } from '../../game/mlRisk'
 import type { Transaction } from '../../game/types'
 
 /**
@@ -129,3 +130,7 @@ export const GHOST_NETWORK_ORDER: Transaction = {
   narrativeNote:
     "Nothing in the card or telemetry readout is wrong — that's the point. Pull up the graph network and trace the path to the confirmed fraud order. That's the only way to catch this one.",
 }
+
+const ghostNetworkRisk = computeMlRisk(GHOST_NETWORK_ORDER)
+GHOST_NETWORK_ORDER.ravelin.mlRiskScore = ghostNetworkRisk.score
+GHOST_NETWORK_ORDER.ravelin.mlRiskReasons = ghostNetworkRisk.reasons

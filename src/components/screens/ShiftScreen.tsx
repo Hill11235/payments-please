@@ -57,7 +57,7 @@ export function ShiftScreen() {
   const stampingDisabled = !activeTransaction || !!lastStamp || state.isPaused
 
   const handleStamp = (stamp: StampType) => {
-    playStampThud(stamp === 'ALLOW' ? 'allow' : stamp === 'PREVENT' ? 'prevent' : 'send3ds')
+    playStampThud(stamp === 'ALLOW' ? 'allow' : 'prevent')
     dispatch({ type: 'STAMP', decision: stamp })
   }
 
@@ -129,6 +129,7 @@ export function ShiftScreen() {
                       <PaymentTelemetryCard
                         tx={activeTransaction}
                         highlightRisk={state.unlockedUpgrades.attributeHighlighting}
+                        showMlRisk={state.unlockedUpgrades.mlSystem}
                       />
                     </DraggableCard>
                     {hasGraphUpgrade && (

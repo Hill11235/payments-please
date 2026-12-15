@@ -1,3 +1,4 @@
+import { computeMlRisk } from '../../game/mlRisk'
 import type { Transaction } from '../../game/types'
 
 /**
@@ -64,3 +65,7 @@ export const LOYALTY_ACCOUNT_TAKEOVER: Transaction = {
     "This account hasn't ordered in 7 months. In the last 40 minutes it placed 3 orders from a device it's never used before, shipping to an address never seen on file. The loyalty badge is real — the person using the account right now isn't Johan.",
   flavorFlags: ['frequent_flyer', 'repeat_customer'],
 }
+
+const loyaltyTakeoverRisk = computeMlRisk(LOYALTY_ACCOUNT_TAKEOVER)
+LOYALTY_ACCOUNT_TAKEOVER.ravelin.mlRiskScore = loyaltyTakeoverRisk.score
+LOYALTY_ACCOUNT_TAKEOVER.ravelin.mlRiskReasons = loyaltyTakeoverRisk.reasons

@@ -5,4 +5,5 @@ export const UPGRADE_COSTS: Record<keyof UpgradeState, number> = {
   attributeHighlighting: 300,
   graphNetwork: 800,
   mlSystem: 1200,
+  autoPilot: 2000,
 }

@@ -72,6 +72,7 @@ export const initialState: GameState = {
     shortcutHints: false,
     graphNetwork: false,
     mlSystem: false,
+    autoPilot: false,
   },
 }
 
@@ -325,6 +326,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       ) {
         return state
       }
+      if (action.upgrade === 'mlSystem' && !state.unlockedUpgrades.graphNetwork) return state
+      if (action.upgrade === 'autoPilot') return state // not implemented yet
       return {
         ...state,
         bankedCurrency: state.bankedCurrency - action.cost,

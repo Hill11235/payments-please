@@ -18,13 +18,13 @@ export function useSynthAudio() {
   }, [])
 
   const playStampThud = useCallback(
-    (variant: 'allow' | 'prevent' | 'send3ds' = 'allow') => {
+    (variant: 'allow' | 'prevent' = 'allow') => {
       const ctx = getCtx()
       const now = ctx.currentTime
 
       const osc = ctx.createOscillator()
       osc.type = 'square'
-      const baseFreq = variant === 'prevent' ? 90 : variant === 'send3ds' ? 140 : 110
+      const baseFreq = variant === 'prevent' ? 90 : 110
       osc.frequency.setValueAtTime(baseFreq, now)
       osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.5, now + 0.12)
 
