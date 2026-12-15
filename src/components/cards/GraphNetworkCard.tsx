@@ -14,7 +14,6 @@ export function GraphNetworkCard({ network }: GraphNetworkCardProps) {
   if (!network || network.nodes.length === 0) {
     return (
       <div className="font-mono-term text-xs leading-relaxed">
-        <div className="mb-1 font-pixel text-lg text-ink">RAVELIN GRAPH NETWORK</div>
         <div className="italic opacity-60">No network data for this order.</div>
       </div>
     )
@@ -25,7 +24,6 @@ export function GraphNetworkCard({ network }: GraphNetworkCardProps) {
 
   return (
     <div className="font-mono-term text-xs leading-relaxed">
-      <div className="mb-1 font-pixel text-lg text-ink">RAVELIN GRAPH NETWORK</div>
       <svg viewBox="0 0 100 100" className="h-48 w-full">
         {network.edges.map((edge) => {
           const source = nodeById.get(edge.source)

@@ -43,13 +43,17 @@ export const LOYALTY_ACCOUNT_TAKEOVER: Transaction = {
     graphNetwork: {
       id: 'graph-ORD-H002',
       nodes: [
-        { id: 'ORD-H002-self', type: 'order', label: 'ORD-H002', isFraudConfirmed: false, isCurrentOrder: true, x: 20, y: 50 },
-        { id: 'ORD-H002-decoy-0', type: 'device', label: 'Device DEV-991023', isFraudConfirmed: false, x: 60, y: 30 },
-        { id: 'ORD-H002-decoy-1', type: 'email', label: 'Email ***@quickmail.co', isFraudConfirmed: false, x: 60, y: 70 },
+        { id: 'ORD-H002-self', type: 'order', label: 'ORD-H002', isFraudConfirmed: false, isCurrentOrder: true, x: 12, y: 50 },
+        { id: 'ORD-H002-decoy-0', type: 'device', label: 'Device DEV-991023', isFraudConfirmed: false, x: 45, y: 20 },
+        { id: 'ORD-H002-decoy-1', type: 'email', label: 'Email ***@quickmail.co', isFraudConfirmed: false, x: 45, y: 80 },
+        { id: 'ORD-H002-decoy-2', type: 'address', label: 'Address #NG-118', isFraudConfirmed: false, x: 70, y: 50 },
+        { id: 'ORD-H002-decoy-3', type: 'card', label: 'Card ····9981', isFraudConfirmed: false, x: 90, y: 80 },
       ],
       edges: [
         { source: 'ORD-H002-self', target: 'ORD-H002-decoy-0', relation: 'shared_device' },
         { source: 'ORD-H002-self', target: 'ORD-H002-decoy-1', relation: 'shared_email' },
+        { source: 'ORD-H002-self', target: 'ORD-H002-decoy-2', relation: 'shared_address' },
+        { source: 'ORD-H002-decoy-2', target: 'ORD-H002-decoy-3', relation: 'shared_card' },
       ],
     },
   },

@@ -12,10 +12,11 @@ interface UpgradeOptionProps {
   owned: boolean
   affordable: boolean
   locked?: boolean
+  lockedReason?: string
   onBuy: () => void
 }
 
-function UpgradeOption({ name, description, cost, owned, affordable, locked, onBuy }: UpgradeOptionProps) {
+function UpgradeOption({ name, description, cost, owned, affordable, locked, lockedReason, onBuy }: UpgradeOptionProps) {
   return (
     <div
       className={`flex items-center justify-between gap-4 rounded-sm border px-3 py-2 ${
@@ -25,7 +26,9 @@ function UpgradeOption({ name, description, cost, owned, affordable, locked, onB
       <div>
         <div className="font-pixel text-base text-paper">{name}</div>
         <div className="font-mono-term text-xs text-paper/60">{description}</div>
-        {locked && <div className="font-mono-term mt-0.5 text-xs italic text-paper/40">Coming soon</div>}
+        {locked && (
+          <div className="font-mono-term mt-0.5 text-xs italic text-paper/40">{lockedReason ?? 'Coming soon'}</div>
+        )}
       </div>
       {owned ? (
         <span className="font-pixel shrink-0 text-sm text-terminal-green">OWNED</span>
@@ -60,6 +63,8 @@ export function EndOfShiftModal() {
   const buyUpgrade = (upgrade: keyof UpgradeState) => {
     dispatch({ type: 'PURCHASE_UPGRADE', upgrade, cost: UPGRADE_COSTS[upgrade] })
   }
+
+  const uiUpgradesOwned = state.unlockedUpgrades.attributeHighlighting && state.unlockedUpgrades.shortcutHints
 
   if (failed) {
     return (
@@ -143,7 +148,9 @@ export function EndOfShiftModal() {
               description="Reveals hidden links between orders — shared devices, cards, addresses."
               cost={UPGRADE_COSTS.graphNetwork}
               owned={state.unlockedUpgrades.graphNetwork}
-              affordable={state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
+              affordable={uiUpgradesOwned && state.bankedCurrency >= UPGRADE_COSTS.graphNetwork}
+              locked={!uiUpgradesOwned}
+              lockedReason="Requires Attribute Risk Highlighting + Stamp Shortcut Hints"
               onBuy={() => buyUpgrade('graphNetwork')}
             />
             <UpgradeOption

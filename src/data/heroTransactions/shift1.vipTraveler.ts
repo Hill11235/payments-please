@@ -38,13 +38,17 @@ export const VIP_TRAVELER: Transaction = {
     graphNetwork: {
       id: 'graph-ORD-H001',
       nodes: [
-        { id: 'ORD-H001-self', type: 'order', label: 'ORD-H001', isFraudConfirmed: false, isCurrentOrder: true, x: 20, y: 50 },
-        { id: 'ORD-H001-decoy-0', type: 'card', label: 'Card ····7742', isFraudConfirmed: false, x: 60, y: 30 },
-        { id: 'ORD-H001-decoy-1', type: 'address', label: 'Hotel Concierge, SG', isFraudConfirmed: false, x: 60, y: 70 },
+        { id: 'ORD-H001-self', type: 'order', label: 'ORD-H001', isFraudConfirmed: false, isCurrentOrder: true, x: 12, y: 50 },
+        { id: 'ORD-H001-decoy-0', type: 'card', label: 'Card ····7742', isFraudConfirmed: false, x: 45, y: 20 },
+        { id: 'ORD-H001-decoy-1', type: 'address', label: 'Hotel Concierge, SG', isFraudConfirmed: false, x: 45, y: 80 },
+        { id: 'ORD-H001-decoy-2', type: 'device', label: 'Device DEV-554821', isFraudConfirmed: false, x: 70, y: 50 },
+        { id: 'ORD-H001-decoy-3', type: 'order', label: 'ORD-H331 (clean)', isFraudConfirmed: false, x: 90, y: 20 },
       ],
       edges: [
         { source: 'ORD-H001-self', target: 'ORD-H001-decoy-0', relation: 'shared_card' },
         { source: 'ORD-H001-self', target: 'ORD-H001-decoy-1', relation: 'shared_address' },
+        { source: 'ORD-H001-self', target: 'ORD-H001-decoy-2', relation: 'shared_device' },
+        { source: 'ORD-H001-decoy-2', target: 'ORD-H001-decoy-3', relation: 'shared_device' },
       ],
     },
   },

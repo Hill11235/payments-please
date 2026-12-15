@@ -319,6 +319,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'PURCHASE_UPGRADE': {
       if (state.unlockedUpgrades[action.upgrade] || state.bankedCurrency < action.cost) return state
+      if (
+        action.upgrade === 'graphNetwork' &&
+        !(state.unlockedUpgrades.attributeHighlighting && state.unlockedUpgrades.shortcutHints)
+      ) {
+        return state
+      }
       return {
         ...state,
         bankedCurrency: state.bankedCurrency - action.cost,

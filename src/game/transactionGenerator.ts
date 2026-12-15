@@ -220,20 +220,22 @@ function relationForType(type: GraphNodeType): GraphEdge['relation'] {
  * confirmed-fraud node — everything else gets a few benign decoy
  * connections so the panel isn't a dead giveaway on its own.
  */
+const DECOY_ROWS = [12, 88, 28, 72, 50]
+
 function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNetwork {
   const nodes: GraphNode[] = []
   const edges: GraphEdge[] = []
   const orderNodeId = `${orderId}-self`
-  nodes.push({ id: orderNodeId, type: 'order', label: orderId, isFraudConfirmed: false, isCurrentOrder: true, x: 8, y: 50 })
+  nodes.push({ id: orderNodeId, type: 'order', label: orderId, isFraudConfirmed: false, isCurrentOrder: true, x: 6, y: 50 })
 
   const connectsToFraud = archetype === 'device_ring'
-  const hopCount = connectsToFraud ? randomInt(2, 4) : 0
+  const hopCount = connectsToFraud ? randomInt(3, 5) : 0
 
   let prevId = orderNodeId
   for (let i = 0; i < hopCount - 1; i++) {
     const type = pick(GRAPH_NODE_TYPES)
     const id = `${orderId}-mid-${i}`
-    const x = 8 + ((i + 1) / hopCount) * 76
+    const x = 6 + ((i + 1) / hopCount) * 82
     nodes.push({ id, type, label: graphNodeLabel(type), isFraudConfirmed: false, x, y: 50 })
     edges.push({ source: prevId, target: id, relation: relationForType(type) })
     prevId = id
@@ -246,25 +248,29 @@ function buildGraphNetwork(orderId: string, archetype: FraudArchetype): GraphNet
       type: 'order',
       label: 'Confirmed Fraud Order',
       isFraudConfirmed: true,
-      x: 88,
+      x: 94,
       y: 50,
     })
     edges.push({ source: prevId, target: fraudId, relation: relationForType(pick(GRAPH_NODE_TYPES)) })
   }
 
-  const decoyCount = randomInt(1, 2)
+  // Benign decoy nodes — some branching straight off the order, some chained
+  // off each other — so the panel always has a real graph to trace rather
+  // than one obvious line to the fraud node.
+  const decoyCount = connectsToFraud ? randomInt(3, 5) : randomInt(4, 6)
   for (let i = 0; i < decoyCount; i++) {
     const type = pick(GRAPH_NODE_TYPES)
     const id = `${orderId}-decoy-${i}`
     const attachable = nodes.filter((n) => !n.isFraudConfirmed)
     const attachTo = pick(attachable)
+    const row = DECOY_ROWS[i % DECOY_ROWS.length]
     nodes.push({
       id,
       type,
       label: graphNodeLabel(type),
       isFraudConfirmed: false,
-      x: Math.min(92, Math.max(8, attachTo.x + randomInt(-6, 6))),
-      y: i % 2 === 0 ? 20 : 80,
+      x: Math.min(94, Math.max(6, attachTo.x + randomInt(-14, 14))),
+      y: row,
     })
     edges.push({ source: attachTo.id, target: id, relation: relationForType(type) })
   }

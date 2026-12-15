@@ -14,7 +14,7 @@ export function PauseModal({ onResume }: PauseModalProps) {
           onClick={onResume}
           className="font-pixel w-full rounded-sm border-2 border-terminal-green bg-terminal-green/10 py-3 text-xl tracking-widest text-terminal-green transition hover:bg-terminal-green/20 active:translate-y-0.5"
         >
-          RESUME
+          <span className="underline">R</span>ESUME
         </button>
       </div>
     </div>

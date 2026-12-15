@@ -3,7 +3,8 @@ import { useDraggable, type Position } from '../../hooks/useDraggable'
 
 interface DraggableCardProps {
   title: string
-  initialPosition: Position
+  position: Position
+  onPositionChange: (position: Position) => void
   zIndex: number
   onFocus: () => void
   width?: number
@@ -14,7 +15,8 @@ interface DraggableCardProps {
 
 export function DraggableCard({
   title,
-  initialPosition,
+  position,
+  onPositionChange,
   zIndex,
   onFocus,
   width = 320,
@@ -22,8 +24,7 @@ export function DraggableCard({
   accent = 'paper',
   dropIn = false,
 }: DraggableCardProps) {
-  const { position, isDragging, onPointerDown, onPointerMove, onPointerUp } =
-    useDraggable(initialPosition)
+  const { isDragging, onPointerDown, onPointerMove, onPointerUp } = useDraggable(position, onPositionChange)
 
   const isTerminal = accent === 'terminal'
 

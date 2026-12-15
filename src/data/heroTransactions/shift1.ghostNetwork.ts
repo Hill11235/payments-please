@@ -4,9 +4,9 @@ import type { Transaction } from '../../game/types'
  * Every attribute on this order is clean — CVV match, full AVS, recognized
  * device, old account, zero prior chargebacks, personal email, no VPN. There
  * is nothing in the Card/Telemetry card that would justify a PREVENT.
- * The only tell is in the Ravelin Graph Network: this order's device is two
- * hops from a confirmed fraud order. Without the graph panel unlocked, this
- * one is uncatchable.
+ * The only tell is in the Ravelin Graph Network: this order's device links
+ * through a shared card to a confirmed fraud order a few hops away. Without
+ * the graph panel unlocked, this one is uncatchable.
  */
 export const GHOST_NETWORK_ORDER: Transaction = {
   id: 'ORD-H003',
@@ -60,7 +60,15 @@ export const GHOST_NETWORK_ORDER: Transaction = {
           type: 'device',
           label: 'Shared Device DEV-220199',
           isFraudConfirmed: false,
-          x: 45,
+          x: 35,
+          y: 50,
+        },
+        {
+          id: 'ORD-H003-mid-1',
+          type: 'card',
+          label: 'Card ····4471',
+          isFraudConfirmed: false,
+          x: 62,
           y: 50,
         },
         {
@@ -68,7 +76,7 @@ export const GHOST_NETWORK_ORDER: Transaction = {
           type: 'order',
           label: 'Confirmed Fraud Order ORD-9981',
           isFraudConfirmed: true,
-          x: 85,
+          x: 90,
           y: 50,
         },
         {
@@ -76,23 +84,42 @@ export const GHOST_NETWORK_ORDER: Transaction = {
           type: 'email',
           label: 'Email ***@fairmail.com',
           isFraudConfirmed: false,
-          x: 25,
-          y: 18,
+          x: 20,
+          y: 15,
         },
         {
           id: 'ORD-H003-decoy-1',
           type: 'address',
           label: 'Address #204',
           isFraudConfirmed: false,
-          x: 45,
-          y: 82,
+          x: 35,
+          y: 85,
+        },
+        {
+          id: 'ORD-H003-decoy-2',
+          type: 'order',
+          label: 'ORD-H447 (clean)',
+          isFraudConfirmed: false,
+          x: 55,
+          y: 15,
+        },
+        {
+          id: 'ORD-H003-decoy-3',
+          type: 'address',
+          label: 'Address #512',
+          isFraudConfirmed: false,
+          x: 75,
+          y: 85,
         },
       ],
       edges: [
         { source: 'ORD-H003-self', target: 'ORD-H003-mid-0', relation: 'shared_device' },
-        { source: 'ORD-H003-mid-0', target: 'ORD-H003-fraud', relation: 'shared_device' },
+        { source: 'ORD-H003-mid-0', target: 'ORD-H003-mid-1', relation: 'shared_card' },
+        { source: 'ORD-H003-mid-1', target: 'ORD-H003-fraud', relation: 'shared_card' },
         { source: 'ORD-H003-self', target: 'ORD-H003-decoy-0', relation: 'shared_email' },
         { source: 'ORD-H003-mid-0', target: 'ORD-H003-decoy-1', relation: 'shared_address' },
+        { source: 'ORD-H003-mid-1', target: 'ORD-H003-decoy-2', relation: 'shared_device' },
+        { source: 'ORD-H003-fraud', target: 'ORD-H003-decoy-3', relation: 'shared_address' },
       ],
     },
   },
@@ -100,5 +127,5 @@ export const GHOST_NETWORK_ORDER: Transaction = {
   archetype: 'device_ring',
   isScripted: true,
   narrativeNote:
-    "Nothing in the card or telemetry readout is wrong — that's the point. Pull up the graph network: this device sits two hops from a confirmed fraud order. That's the only way to catch this one.",
+    "Nothing in the card or telemetry readout is wrong — that's the point. Pull up the graph network and trace the path to the confirmed fraud order. That's the only way to catch this one.",
 }

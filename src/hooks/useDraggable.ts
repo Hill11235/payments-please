@@ -6,11 +6,11 @@ export interface Position {
 }
 
 /**
- * Pointer-based drag for desk cards. Deliberately simple (no physics/inertia) —
- * grabs the pointer on mousedown, follows it until mouseup, clamps nothing.
+ * Pointer-based drag for desk cards. Position is controlled by the caller
+ * (so it can persist across remounts, e.g. when a card re-drops for a new
+ * order) — this hook only tracks the drag gesture itself.
  */
-export function useDraggable(initial: Position) {
-  const [position, setPosition] = useState<Position>(initial)
+export function useDraggable(position: Position, onPositionChange: (position: Position) => void) {
   const dragState = useRef<{ offsetX: number; offsetY: number } | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
@@ -26,13 +26,16 @@ export function useDraggable(initial: Position) {
     [position.x, position.y],
   )
 
-  const onPointerMove = useCallback((e: React.PointerEvent) => {
-    if (!dragState.current) return
-    setPosition({
-      x: e.clientX - dragState.current.offsetX,
-      y: e.clientY - dragState.current.offsetY,
-    })
-  }, [])
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!dragState.current) return
+      onPositionChange({
+        x: e.clientX - dragState.current.offsetX,
+        y: e.clientY - dragState.current.offsetY,
+      })
+    },
+    [onPositionChange],
+  )
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     if ((e.target as HTMLElement).hasPointerCapture?.(e.pointerId)) {
@@ -42,5 +45,5 @@ export function useDraggable(initial: Position) {
     setIsDragging(false)
   }, [])
 
-  return { position, isDragging, onPointerDown, onPointerMove, onPointerUp }
+  return { isDragging, onPointerDown, onPointerMove, onPointerUp }
 }

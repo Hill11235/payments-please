@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSynthAudio } from '../../audio/useSynthAudio'
 import { GRAPH_NETWORK_RULE } from '../../data/rulebook'
 import { useGame } from '../../game/gameContext'
 import type { StampType } from '../../game/types'
+import type { Position } from '../../hooks/useDraggable'
 import { DraggableCard } from '../cards/DraggableCard'
 import { GraphNetworkCard } from '../cards/GraphNetworkCard'
 import { OrderSlipCard } from '../cards/OrderSlipCard'
@@ -21,11 +22,23 @@ const KEY_TO_STAMP: Record<string, StampType> = {
   p: 'PREVENT',
 }
 
+const DEFAULT_CARD_POSITIONS: Record<string, Position> = {
+  slip: { x: 40, y: 30 },
+  telemetry: { x: 400, y: 60 },
+  graph: { x: 400, y: 340 },
+  rulebook: { x: 700, y: 20 },
+}
+
 export function ShiftScreen() {
   const { state, dispatch } = useGame()
   const { activeTransaction, shiftConfig, lastStamp, citations, selectedCitationId } = state
   const { playStampThud, playPaperRustle, playAlertChime } = useSynthAudio()
   const lastTxId = useRef<string | null>(null)
+  // Card positions persist across orders (and across the graph panel appearing)
+  // so the player only has to arrange the desk once per shift, not per order.
+  const [cardPositions, setCardPositions] = useState<Record<string, Position>>(DEFAULT_CARD_POSITIONS)
+  const updateCardPosition = (id: string, position: Position) =>
+    setCardPositions((prev) => ({ ...prev, [id]: position }))
 
   useEffect(() => {
     if (activeTransaction && activeTransaction.id !== lastTxId.current) {
@@ -61,6 +74,18 @@ export function ShiftScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stampingDisabled, shiftConfig])
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !state.isPaused) {
+        dispatch({ type: 'PAUSE_SHIFT' })
+      } else if (e.key.toLowerCase() === 'r' && state.isPaused) {
+        dispatch({ type: 'RESUME_SHIFT' })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [state.isPaused, dispatch])
+
   if (!shiftConfig) return null
 
   const elapsedSeconds = shiftConfig.durationSeconds - state.secondsRemaining
@@ -84,7 +109,8 @@ export function ShiftScreen() {
                     <DraggableCard
                       key={`slip-${activeTransaction.id}`}
                       title="ORDER SLIP"
-                      initialPosition={{ x: 40, y: 30 }}
+                      position={cardPositions.slip}
+                      onPositionChange={(p) => updateCardPosition('slip', p)}
                       zIndex={zIndexOf('slip')}
                       onFocus={() => bringToFront('slip')}
                       dropIn
@@ -94,7 +120,8 @@ export function ShiftScreen() {
                     <DraggableCard
                       key={`telemetry-${activeTransaction.id}`}
                       title="CARD / TELEMETRY"
-                      initialPosition={{ x: 400, y: 60 }}
+                      position={cardPositions.telemetry}
+                      onPositionChange={(p) => updateCardPosition('telemetry', p)}
                       zIndex={zIndexOf('telemetry')}
                       onFocus={() => bringToFront('telemetry')}
                       dropIn
@@ -108,7 +135,8 @@ export function ShiftScreen() {
                       <DraggableCard
                         key={`graph-${activeTransaction.id}`}
                         title="RAVELIN GRAPH NETWORK"
-                        initialPosition={{ x: 400, y: 380 }}
+                        position={cardPositions.graph}
+                        onPositionChange={(p) => updateCardPosition('graph', p)}
                         zIndex={zIndexOf('graph')}
                         onFocus={() => bringToFront('graph')}
                         width={360}
@@ -121,7 +149,8 @@ export function ShiftScreen() {
                 )}
                 <DraggableCard
                   title="RULEBOOK"
-                  initialPosition={{ x: 700, y: 20 }}
+                  position={cardPositions.rulebook}
+                  onPositionChange={(p) => updateCardPosition('rulebook', p)}
                   zIndex={zIndexOf('rulebook')}
                   onFocus={() => bringToFront('rulebook')}
                   width={280}

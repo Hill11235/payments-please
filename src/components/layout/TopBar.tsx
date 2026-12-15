@@ -27,7 +27,7 @@ export function TopBar() {
         </div>
 
         <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-base font-mono-term text-paper/70">
-          {shiftConfig?.title}
+          {state.isPaused ? <span className="animate-blink-warn text-alarm-red">⏸ PAUSED</span> : shiftConfig?.title}
         </div>
 
         <div className="flex items-center gap-6">
