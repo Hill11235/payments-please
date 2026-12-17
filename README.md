@@ -8,13 +8,17 @@ You play the role of a fraud analyst at some faceless e-commerce company trying 
 
 ### To play
 
-Clone the repo
+**Option 1 — just open it**
+
+Play it straight from GitHub Pages, no setup required: https://hill11235.github.io/payments-please/
+
+**Option 2 — clone and run locally**
 
 ```
+git clone https://github.com/Hill11235/payments-please.git
+cd payments-please
 npm install
 npm run dev
 ```
-
-Open the localhost URL in your favourite browser
 
 Let rip
