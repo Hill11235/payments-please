@@ -35,10 +35,11 @@ export function TopBar() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => dispatch({ type: 'PAUSE_SHIFT' })}
-              title="Pause"
-              className="font-pixel rounded-sm border border-paper/30 px-2 py-0.5 text-xs tracking-wide text-paper/70 transition hover:border-amber hover:text-amber"
+              title="Pause (Esc)"
+              className="font-pixel flex items-center gap-1 rounded-sm border border-paper/30 px-2 py-0.5 text-xs tracking-wide text-paper/70 transition hover:border-amber hover:text-amber"
             >
-              ⏸
+              <span>⏸</span>
+              <span className="font-mono-term text-[10px] uppercase tracking-wider text-paper/40">Esc</span>
             </button>
             <div className={lowTime ? 'animate-blink-warn text-alarm-red' : 'text-paper'}>
               ⏱ {formatTime(secondsRemaining)}
